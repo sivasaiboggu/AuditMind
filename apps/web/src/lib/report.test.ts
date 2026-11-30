@@ -123,3 +123,10 @@ describe('buildReportMarkdown', () => {
     assert.doesNotMatch(md, /function toString/);
   });
 });
+
+it('reports an invalid overall score as unavailable', () => {
+  for (const overallRiskScore of [Infinity, -Infinity, NaN]) {
+    const md = buildReportMarkdown({ ...contract, overallRiskScore }, []);
+    assert.match(md, /^Overall risk score: Unavailable$/m);
+  }
+});

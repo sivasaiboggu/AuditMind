@@ -163,3 +163,17 @@ describe('matchesRiskFilter', () => {
     assert.equal(matchesRiskFilter(contract({ status: 'processing', overallRiskScore: 0 }), 'all'), true);
   });
 });
+
+describe('dashboard score handling', () => {
+  it('skips invalid trend scores and clamps each finite score before averaging', () => {
+    const now = new Date(2026, 10, 21);
+    const points = buildTrendData([
+      contract({ createdAt: '2026-08-20T12:00:00Z', overallRiskScore: -40 }),
+      contract({ createdAt: '2026-09-20T12:00:00Z', overallRiskScore: 150 }),
+      contract({ createdAt: '2026-10-20T12:00:00Z', overallRiskScore: NaN }),
+      contract({ overallRiskScore: Infinity }),
+      contract({ overallRiskScore: 60 }),
+    ], now);
+    assert.deepEqual(points.slice(-4).map(({ avgRisk }) => avgRisk), [0, 100, null, 60]);
+  });
+});

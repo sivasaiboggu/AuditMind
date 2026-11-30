@@ -27,7 +27,8 @@ export function splitByMatchedTerms(text: string, terms: string[]): TextSegment[
   // The negative lookbehind mirrors the server rule: a word preceded by
   // "non-" or "non " is the negation of the term, not the term itself, so
   // "confidential" never highlights inside "non-confidential".
-  const pattern = new RegExp(`(?<!non[-\\s])\\b(${clean.map(escapeRegExp).join('|')})\\b`, 'gi');
+  const alternatives = clean.map((term) => term.split(/\s+/).map(escapeRegExp).join('\\s+'));
+  const pattern = new RegExp(`(?<!non[-\\s])\\b(${alternatives.join('|')})\\b`, 'gi');
   const segments: TextSegment[] = [];
   let last = 0;
   for (const match of text.matchAll(pattern)) {

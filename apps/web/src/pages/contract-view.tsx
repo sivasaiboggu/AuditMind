@@ -518,7 +518,7 @@ export default function ContractView() {
                           </span>
                           <Badge tone={clause.riskLevel} className="justify-self-end capitalize">{clause.riskLevel}</Badge>
                           <span className="clause-row-name">{compareMode && pressed && <Check size={14} aria-hidden="true" />}{clause.title}</span>
-                          {typeof clause.riskScore === 'number' && <span className="justify-self-end font-mono text-xs text-text-muted tnum">{clause.riskScore}</span>}
+                          {Number.isFinite(clause.riskScore) && <span className="justify-self-end font-mono text-xs text-text-muted tnum">{clause.riskScore}</span>}
                           {clause.review && <span className="clause-outcome"><Check size={12} aria-hidden="true" /> {reviewLabels[clause.review.outcome]}</span>}
                         </button>
                       </li>
@@ -554,7 +554,7 @@ export default function ContractView() {
                       </div>
                       <div className="review-score">
                         <Badge tone={selectedClause.riskLevel} className="capitalize">{selectedClause.riskLevel} risk</Badge>
-                        {typeof selectedClause.riskScore === 'number' && <p className="text-sm text-text-secondary tnum"><strong className="text-xl text-text-primary">{selectedClause.riskScore}</strong> / 100</p>}
+                        {Number.isFinite(selectedClause.riskScore) && <p className="text-sm text-text-secondary tnum"><strong className="text-xl text-text-primary">{selectedClause.riskScore}</strong> / 100</p>}
                       </div>
                     </header>
                     <div className="finding-layout">
@@ -641,7 +641,7 @@ export default function ContractView() {
                           <header className="grid gap-2">
                             <h3 className="text-xl font-semibold tracking-tight">{clause.title}</h3>
                             {clause.number && <p className="supporting-text">{clause.number}</p>}
-                            <Badge tone={clause.riskLevel} className="capitalize">{clause.riskLevel} risk{typeof clause.riskScore === 'number' ? ` (${clause.riskScore} / 100)` : ''}</Badge>
+                            <Badge tone={clause.riskLevel} className="capitalize">{clause.riskLevel} risk{Number.isFinite(clause.riskScore) ? ` (${clause.riskScore} / 100)` : ''}</Badge>
                           </header>
                           <SourceText clause={clause} />
                           <section className="review-reading-section"><h4>Why it was flagged</h4><p className="reading text-text-secondary">{clause.riskExplanation || 'No explanation is available.'}</p></section>

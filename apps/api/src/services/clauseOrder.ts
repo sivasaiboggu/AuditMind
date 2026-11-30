@@ -10,24 +10,23 @@
  * bounded and cheap to order here.
  *
  * Rules, in order:
- *  - a clause with no number at all (the "Preamble" segment) comes first;
+ *  - the preamble and stored clauses without a label come first;
  *  - dotted Arabic numbers compare segment by segment, numerically
  *    ("2" < "2.1" < "10"), never as strings;
  *  - Roman numerals ("II", "IV") compare by value, and mix with Arabic
  *    by that same value;
- *  - anything unparseable falls back to a numeric-aware string
- *    comparison, and ties keep their original (document) order.
+ *  - unparseable labels come last in input order.
  */
 export function compareClauseNumbers(a: string, b: string): number {
-  const tokenA = clauseToken(a);
-  const tokenB = clauseToken(b);
-  const valueA = tokenValue(tokenA);
-  const valueB = tokenValue(tokenB);
-  if (valueA === null && valueB === null) {
-    return new Intl.Collator(undefined, { numeric: true }).compare(a, b);
-  }
-  if (valueA === null) return -1;
-  if (valueB === null) return 1;
+  const unnumberedA = isUnnumbered(a);
+  const unnumberedB = isUnnumbered(b);
+  if (unnumberedA || unnumberedB) return Number(unnumberedB) - Number(unnumberedA);
+
+  const valueA = tokenValue(clauseToken(a));
+  const valueB = tokenValue(clauseToken(b));
+  if (valueA === null && valueB === null) return 0;
+  if (valueA === null) return 1;
+  if (valueB === null) return -1;
   const segmentsA = valueA.segments;
   const segmentsB = valueB.segments;
   for (let i = 0; i < Math.max(segmentsA.length, segmentsB.length); i++) {
@@ -46,6 +45,10 @@ export function sortClausesByNumber<T extends { number: string }>(clauses: T[]):
     .map(({ clause }) => clause);
 }
 
+function isUnnumbered(label: string): boolean {
+  return typeof label !== 'string' || /^\s*(?:preamble)?\s*$/i.test(label);
+}
+
 const ROMAN_VALUES: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
 
 function romanToInt(token: string): number | null {
@@ -59,12 +62,8 @@ function romanToInt(token: string): number | null {
   return total;
 }
 
-/** The number part of a clause label: "Section 4.2" -> "4.2", "Preamble" -> "".
- * The column is nullable and the commit check does not require it, so a
- * stored row with no number must sort as unnumbered — not throw and take
- * the whole clause list down with it. */
+/** Extract the number token from a non-empty clause label. */
 function clauseToken(label: string): string {
-  if (typeof label !== 'string') return '';
   const match = /^(?:section|article|clause)\s+([0-9]+(?:\.[0-9]+)*|[IVXLCDM]+)\b/i.exec(label.trim());
   if (match) return match[1];
   const bare = /^([0-9]+(?:\.[0-9]+)*|[IVXLCDM]+)\b/.exec(label.trim());

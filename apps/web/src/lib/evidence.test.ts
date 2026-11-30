@@ -90,3 +90,11 @@ describe('evidence highlighting', () => {
     assert.equal(formatMatchedTerms(undefined), '');
   });
 });
+
+it('highlights a phrase across whitespace while preserving boundaries and negation', () => {
+  const text = 'non-liquidated damages, preliquidated damages, liquidated\n\t damages';
+  assert.deepEqual(splitByMatchedTerms(text, ['liquidated damages']), [
+    { text: 'non-liquidated damages, preliquidated damages, ', matched: false },
+    { text: 'liquidated\n\t damages', matched: true },
+  ]);
+});
