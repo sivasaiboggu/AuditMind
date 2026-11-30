@@ -59,7 +59,6 @@ export default function ContractView() {
   } = useContractStore();
 
   const [clausesLoading, setClausesLoading] = useState(true);
-  const [loadAttempt, setLoadAttempt] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
   const clauseIndex = useRef<HTMLElement>(null);
   const reviewPane = useRef<HTMLElement>(null);
@@ -244,7 +243,6 @@ export default function ContractView() {
     setChatInput('');
     setIsChatGenerating(false);
     setCopiedId(null);
-    setShowComparison(false);
     setClauseQuery('');
     setRiskFilter('all');
     setReviewFilter(false);
@@ -288,7 +286,7 @@ export default function ContractView() {
     };
     void load();
     return () => { disposed = true; };
-  }, [id, user?.id, navigate, setActiveContract, setActiveClauses, setContracts, loadAttempt]);
+  }, [id, user?.id, navigate, setActiveContract, setActiveClauses, setContracts]);
 
   async function saveDecision(clauseId: string, decision: { outcome: ReviewOutcome; note: string } | { outcome: null }) {
     const current = reviewScope.current;
@@ -499,7 +497,7 @@ export default function ContractView() {
                 </div>
               ) : loadError ? (
                 <EmptyState title="Could not load the review" description={loadError}
-                  action={<Button variant="outline" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>Retry review</Button>} />
+                  action={<Button variant="outline" onClick={() => window.location.reload()}>Retry review</Button>} />
               ) : activeClauses.length === 0 ? (
                 <EmptyState title={activeContract?.status === 'processing' ? 'Analysis in progress' : 'No clauses available'}
                   description={activeContract?.status === 'processing' ? 'Check the contract list for updates.' : activeContract?.status === 'failed' ? 'This analysis failed. Open the contract list for details.' : 'This contract has no clause results.'} />
