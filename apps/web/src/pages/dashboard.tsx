@@ -51,14 +51,13 @@ export default function Dashboard() {
   const queue = queues.find(([value]) => value === params.get('queue'))?.[0] ?? 'all';
 
   function updateFilters(changes: Record<string, string>, replace = false) {
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      for (const [key, value] of Object.entries(changes)) {
-        if (value) next.set(key, value);
-        else next.delete(key);
-      }
-      return next;
-    }, { replace, preventScrollReset: true });
+    // Browser history updates before the router renders the new search params.
+    const next = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    setParams(next, { replace, preventScrollReset: true });
   }
 
   // Inline delete confirmation (replaces window.confirm()).
