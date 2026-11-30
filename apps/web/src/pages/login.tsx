@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import * as z from 'zod/mini';
 import { SiteFooter, SiteHeader } from '../components/SiteHeader';
 import { useAuth } from '../lib/auth-context';
@@ -74,10 +74,6 @@ export default function Login() {
         <section className="entry-lead">
           <h1 className="page-title">Sign in to<br className="hidden sm:block" /> AuditMind</h1>
           <p className="lede">Open your contracts, pick up a clause review, or start with a new file.</p>
-          <aside className="margin-note reading text-text-secondary">
-            <p className="font-semibold text-text-primary">Review starts with the source.</p>
-            <p>Have a PDF, DOCX or TXT file ready. Scanned PDFs need readable text.</p>
-          </aside>
         </section>
 
         <section className="entry-form sheet" aria-labelledby="sign-in-method">
@@ -112,7 +108,7 @@ export default function Login() {
           {error && <p id="sign-in-error" role="alert" className="margin-note mt-4 text-sm text-risk-critical [--note-ink:var(--risk-critical)]">{error}</p>}
           <div className={supabase ? 'mt-6 border-t border-rule pt-6' : 'mt-6'}>
             <button type="button" disabled={busy} className={`action w-full ${supabase ? 'action-outline' : 'action-primary'}`} onClick={() => void startSignIn()}>
-              {supabase ? 'Continue with Google' : 'Continue with a demo account'} <ArrowUpRight size={16} aria-hidden="true" />
+              {supabase ? 'Continue with Google' : 'Continue with a demo account'}
             </button>
           </div>
           <p className="mt-6 text-sm text-text-muted"><Link to="/privacy" className="text-link">How we handle your data</Link></p>

@@ -4,24 +4,22 @@ import { workspaceGuard } from '../lib/workspace-guard';
 import { reviewQueueState } from '../lib/review';
 import { authenticatedFetch } from '../lib/api';
 import { useEffect, useMemo, useState, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useContractStore } from '../store/contractStore';
 import { useAuth } from '../lib/auth-context';
 import { useToast } from '../hooks/useToast';
 import { Navbar } from '../components/Navbar';
 import { ReviewProgress } from '../components/ReviewProgress';
 import { ToastViewport } from '../components/ToastViewport';
-import { Badge, Button, EmptyState, Skeleton, Spinner } from '../components/ui';
+import { Badge, Button, EmptyState, Skeleton } from '../components/ui';
 import { supabase } from '../lib/supabase';
-import { ArrowUpRight, Plus, Trash2, Search, X, RefreshCw, FileText } from 'lucide-react';
+import { Plus, Trash2, Search, X, RefreshCw, FileText } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import type { Contract } from '@auditmind/shared-types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
-type StatusFilter = 'all' | 'completed' | 'processing' | 'failed' | 'queued';
 type RiskFilter = 'all' | 'critical' | 'high' | 'medium' | 'low';
-type SortBy = 'date-desc' | 'date-asc' | 'risk-desc' | 'risk-asc' | 'name-asc';
 
 const statuses = [['all', 'All statuses'], ['completed', 'Analyzed'], ['processing', 'Analyzing'], ['failed', 'Failed'], ['queued', 'Queued']] as const;
 const riskLevels = ['Critical', 'High', 'Medium', 'Low'] as const;
@@ -29,6 +27,7 @@ const sortOptions = [['date-desc', 'Newest first'], ['date-asc', 'Oldest first']
 const queues = [['all', 'All contracts'], ['to-review', 'To review'], ['reviewed', 'Decisions recorded'], ['analysis', 'Analysis status']] as const;
 type Queue = typeof queues[number][0];
 const riskColors = { critical: 'text-risk-critical', high: 'text-risk-high', medium: 'text-risk-medium', low: 'text-risk-low' } as const;
+const number = new Intl.NumberFormat();
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -40,15 +39,27 @@ export default function Dashboard() {
   const [refreshVersion, setRefreshVersion] = useState(0);
 
   // First-load state: distinguishes "no contracts yet" from "still fetching".
-  const [loadStatus, setHasLoaded] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const hasLoaded = loadStatus !== 'loading';
 
-  // Client-side list controls.
-  const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [riskFilter, setRiskFilter] = useState<RiskFilter>('all');
-  const [sortBy, setSortBy] = useState<SortBy>('date-desc');
-  const [queue, setQueue] = useState<Queue>('all');
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const statusFilter = statuses.find(([value]) => value === params.get('status'))?.[0] ?? 'all';
+  const riskParam = params.get('risk');
+  const riskFilter = riskLevels.some((level) => level.toLowerCase() === riskParam) ? riskParam as RiskFilter : 'all';
+  const sortBy = sortOptions.find(([value]) => value === params.get('sort'))?.[0] ?? 'date-desc';
+  const queue = queues.find(([value]) => value === params.get('queue'))?.[0] ?? 'all';
+
+  function updateFilters(changes: Record<string, string>, replace = false) {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      for (const [key, value] of Object.entries(changes)) {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      }
+      return next;
+    }, { replace, preventScrollReset: true });
+  }
 
   // Inline delete confirmation (replaces window.confirm()).
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
@@ -72,11 +83,11 @@ export default function Dashboard() {
         const data = await response.json();
         if (current() && read === listRead.current) {
           setContracts(data);
-          setHasLoaded('ready');
+          setLoadStatus('ready');
         }
       } catch {
         if (current() && read === listRead.current) {
-          setHasLoaded('error');
+          setLoadStatus('error');
         }
       }
     };
@@ -103,7 +114,7 @@ export default function Dashboard() {
   // Compute stats based on active database entries
   const completedContracts = contracts.filter(c => c.status === 'completed');
   // Same buckets as the distribution chart and the risk filter: high risk
-  // is high or critical (>= 50), counted among completed analyses only —
+  // is high or critical (>= 50), counted among completed analyses only,
   // the card captions this "of N analysed", so a processing or failed
   // contract must never count even if it ever carries a score.
   const highRiskContracts = countHighRiskCompleted(contracts);
@@ -154,17 +165,9 @@ export default function Dashboard() {
 
   const filtersActive = query.trim() !== '' || statusFilter !== 'all' || riskFilter !== 'all' || sortBy !== 'date-desc';
 
-  const clearFilters = () => {
-    setQuery('');
-    setStatusFilter('all');
-    setRiskFilter('all');
-    setSortBy('date-desc');
-  };
-
-  const changeQueue = (next: Queue) => {
-    clearFilters();
-    setQueue(next);
-  };
+  const resetFilters = { q: '', status: '', risk: '', sort: '' };
+  const clearFilters = () => updateFilters(resetFilters);
+  const changeQueue = (next: Queue) => updateFilters({ ...resetFilters, queue: next === 'all' ? '' : next });
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -206,7 +209,7 @@ export default function Dashboard() {
     } catch {
       if (!current()) return;
       console.error('Contract deletion could not be confirmed.');
-      addToast('Delete failed: network connection failure.', 'error');
+      addToast('Could not delete the contract. Check your connection and try again.', 'error');
     } finally {
       setDeletingId(null);
       setConfirmingDeleteId(null);
@@ -214,8 +217,9 @@ export default function Dashboard() {
   };
 
   const handleRefresh = () => {
+    if (contracts.length === 0) setLoadStatus('loading');
     setRefreshVersion(value => value + 1);
-    addToast('Refreshing contracts…', 'info');
+    if (contracts.length > 0) addToast('Refreshing contracts…', 'info');
   };
 
   const handleLogout = async () => {
@@ -227,13 +231,12 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen">
-      <Navbar onLogout={handleLogout} />
+      <Navbar onLogout={handleLogout} showUpload={false} />
       <main id="main-content" tabIndex={-1} className="frame wide-frame page-stack desk-home">
         <header className="workspace-title desk-masthead">
           <div>
-            <p className="eyebrow mb-3">Review desk</p>
             <h1 className="page-title">Contracts</h1>
-            <p className="lede mt-3">Open a contract to read its clauses and record what needs to happen next.</p>
+            <p className="lede mt-3">Review contract findings and record a decision for each clause.</p>
           </div>
           <Link to="/upload" className="action action-primary"><Plus size={18} aria-hidden="true" /> Upload contract</Link>
         </header>
@@ -251,10 +254,10 @@ export default function Dashboard() {
 
         {hasLoaded && contracts.length > 0 && (
           <dl className="ledger-metrics" aria-label="Workspace totals">
-            <div className="metric-lead"><dt>Contracts</dt><dd>{contracts.length}</dd><dd className="metric-meta">{completedContracts.length} analyzed</dd></div>
-            <div><dt>High or critical</dt><dd>{highRiskContracts}</dd><dd className="metric-meta">Of {completedContracts.length} analyzed</dd></div>
-            <div><dt>In analysis</dt><dd>{contracts.filter((c) => c.status === 'processing').length}</dd><dd className="metric-meta">Currently processing</dd></div>
-            <div><dt>Average score</dt><dd>{completedContracts.length ? avgRiskScore : '—'}</dd><dd className="metric-meta">Out of 100</dd></div>
+            <div className="metric-lead"><dt>Contracts</dt><dd>{number.format(contracts.length)}</dd><dd className="metric-meta">{number.format(completedContracts.length)} analyzed</dd></div>
+            <div><dt>High or critical</dt><dd>{number.format(highRiskContracts)}</dd><dd className="metric-meta">Of {number.format(completedContracts.length)} analyzed</dd></div>
+            <div><dt>In analysis</dt><dd>{number.format(contracts.filter((c) => c.status === 'processing').length)}</dd></div>
+            <div><dt>Average score</dt><dd className={completedContracts.length ? undefined : 'metric-unavailable'}>{completedContracts.length ? number.format(avgRiskScore) : 'Unavailable'}</dd>{completedContracts.length > 0 && <dd className="metric-meta">Out of 100</dd>}</div>
           </dl>
         )}
 
@@ -262,17 +265,17 @@ export default function Dashboard() {
           <section className="sheet ledger" aria-labelledby="register-title">
             <div className="ledger-header">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h2 id="register-title" className="text-xl font-semibold tracking-tight">Contract register</h2>
-                {hasLoaded && !demo && <p className="eyebrow" role="status">{filteredContracts.length}{filtersActive ? ` of ${contracts.length}` : ''} contracts</p>}
+                <h2 id="register-title" className="text-xl font-semibold tracking-tight">Review queue</h2>
+                {hasLoaded && !demo && <p className="supporting-text tnum" role="status">{number.format(filteredContracts.length)}{filtersActive ? ` of ${number.format(contracts.length)}` : ''} contracts</p>}
               </div>
-              <Button variant="ghost" size="sm" onClick={handleRefresh} aria-label="Refresh contracts"><RefreshCw size={16} aria-hidden="true" /> Refresh</Button>
+              {(loadStatus === 'ready' || contracts.length > 0) && !demo && <Button variant="ghost" size="sm" onClick={handleRefresh} aria-label="Refresh contracts"><RefreshCw size={16} aria-hidden="true" /> Refresh</Button>}
             </div>
 
             {hasLoaded && contracts.length > 0 && (
               <div className="queue-switch" role="group" aria-label="Review queue">
                 {queues.map(([value, label]) => (
                   <button key={value} type="button" aria-pressed={queue === value} onClick={() => changeQueue(value)}>
-                    {label} <span aria-hidden="true">{value === 'all' ? contracts.length : queueCounts[value]}</span>
+                    {label} <span aria-hidden="true">{number.format(value === 'all' ? contracts.length : queueCounts[value])}</span>
                   </button>
                 ))}
               </div>
@@ -282,18 +285,18 @@ export default function Dashboard() {
               <div className="ledger-filters">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={16} aria-hidden="true" />
-                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+                  <input type="search" value={query} onChange={(e) => updateFilters({ q: e.target.value }, true)}
                     placeholder="Search contracts by name" aria-label="Search contracts by name" className="field pl-9" />
                 </div>
                 <div className="filter-controls">
-                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} aria-label="Filter by status" className="field">
+                  <select value={statusFilter} onChange={(e) => updateFilters({ status: e.target.value === 'all' ? '' : e.target.value })} aria-label="Filter by status" className="field">
                     {statuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
-                  <select value={riskFilter} onChange={(e) => setRiskFilter(e.target.value as RiskFilter)} aria-label="Filter by risk level" className="field">
+                  <select value={riskFilter} onChange={(e) => updateFilters({ risk: e.target.value === 'all' ? '' : e.target.value })} aria-label="Filter by risk level" className="field">
                     <option value="all">All risk levels</option>
                     {riskLevels.map((level) => <option key={level} value={level.toLowerCase()}>{level}</option>)}
                   </select>
-                  <select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)} aria-label="Sort contracts" className="field">
+                  <select value={sortBy} onChange={(e) => updateFilters({ sort: e.target.value === 'date-desc' ? '' : e.target.value })} aria-label="Sort contracts" className="field">
                     {sortOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                   {filtersActive && <Button variant="ghost" size="sm" onClick={clearFilters}><X size={14} aria-hidden="true" /> Clear</Button>}
@@ -312,19 +315,18 @@ export default function Dashboard() {
               />
             ) : contracts.length === 0 ? (
               loadStatus === 'error' ? (
-                <EmptyState title="Contracts are unavailable" description="Refresh the list to try again."
+                <EmptyState title="Contracts are unavailable" description="Check your connection and try again."
                   action={<Button variant="outline" onClick={handleRefresh}>Try again</Button>} />
               ) : (
                 <EmptyState icon={<FileText size={20} />} title="No contracts yet"
-                  description="Choose your first agreement to get a clause-by-clause review."
-                  action={<Link to="/upload" className="action action-primary"><Plus size={18} aria-hidden="true" /> Upload contract</Link>} />
+                  description="Upload an agreement to start your first review." />
               )
             ) : filteredContracts.length === 0 ? (
               <EmptyState icon={<Search size={20} />} title="No matching contracts"
                 description="Change the search or clear the filters."
-                  action={<Button variant="outline" onClick={() => filtersActive ? clearFilters() : changeQueue('all')}>{filtersActive ? 'Clear filters' : 'Show all contracts'}</Button>} />
+                  action={!filtersActive && <Button variant="outline" onClick={() => changeQueue('all')}>Show all contracts</Button>} />
             ) : (
-              <ul key={queue} className="ledger-rows" aria-label="Contracts">
+              <ul className="ledger-rows" aria-label="Contracts">
                 {filteredContracts.map((contract) => {
                   const completed = contract.status === 'completed';
                   const deleting = confirmingDeleteId === contract.id;
@@ -334,13 +336,13 @@ export default function Dashboard() {
                     <li className="ledger-row" key={contract.id}>
                       <div className="min-w-0">
                         {completed ? (
-                          <Link to={`/contract/${contract.id}`} className="ledger-name group" onClick={(event) => {
+                          <Link to={`/contract/${contract.id}`} className="ledger-name" onClick={(event) => {
                             if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
                               event.preventDefault();
                               handleSelectContract(contract);
                             }
                           }}>
-                            {contract.name}<ArrowUpRight className="shrink-0 text-text-muted group-hover:text-accent-brand" size={16} aria-hidden="true" />
+                            {contract.name}
                           </Link>
                         ) : <p className="ledger-name">{contract.name}</p>}
                         <p className="mt-1 break-words text-sm text-text-muted" title={contract.id}>
@@ -351,14 +353,14 @@ export default function Dashboard() {
                       </div>
                       <div className="ledger-status">
                         {getStatusBadge(contract.status)}
-                        {completed && <span className={`tnum text-sm font-semibold capitalize ${riskColors[risk]}`}>{contract.overallRiskScore} / 100 · {risk}</span>}
+                        {completed && <span className={`tnum text-sm font-semibold capitalize ${riskColors[risk]}`}>{risk} risk ({number.format(contract.overallRiskScore)} / 100)</span>}
                         {contract.reviewProgress && <ReviewProgress {...contract.reviewProgress} />}
                       </div>
                       {deleting ? (
                         <div className="ledger-delete flex flex-wrap items-center gap-2" role="group" aria-label={`Confirm deletion of ${contract.name}`}>
                           <span className="text-sm text-risk-critical">Delete this contract?</span>
                           <Button size="sm" variant="danger" disabled={deletingId === contract.id} onClick={() => void handleDeleteContract(contract.id)}>
-                            {deletingId === contract.id ? <Spinner className="h-4 w-4" label="Deleting contract" /> : 'Delete'}
+                            {deletingId === contract.id ? 'Deleting…' : 'Delete'}
                           </Button>
                           <Button size="sm" variant="ghost" disabled={deletingId === contract.id} onClick={() => setConfirmingDeleteId(null)}>Cancel</Button>
                         </div>
@@ -377,7 +379,7 @@ export default function Dashboard() {
             <aside className="ledger-aside" aria-label="Risk overview">
               <section aria-labelledby="distribution-title">
                 <h2 id="distribution-title" className="text-xl font-semibold tracking-tight">Risk distribution</h2>
-                <p className="mt-1 text-sm text-text-muted">Completed reviews by risk level.</p>
+                <p className="mt-1 text-sm text-text-muted">Analyzed contracts by risk level.</p>
                 <dl className="mt-4 grid gap-3">
                   {riskLevels.map((label) => {
                     const key = label.toLowerCase() as Exclude<RiskFilter, 'all'>;
@@ -386,7 +388,7 @@ export default function Dashboard() {
                       <div className="distribution-row" key={label}>
                         <dt className="text-sm font-medium">{label}</dt>
                         <dd className="risk-bar" aria-hidden="true"><span style={{ transform: `scaleX(${count / Math.max(completedContracts.length, 1)})`, background: `var(--risk-${key})` }} /></dd>
-                        <dd className="font-mono text-xs tnum">{count}</dd>
+                        <dd className="font-mono text-xs tnum">{number.format(count)}</dd>
                       </div>
                     );
                   })}
@@ -397,22 +399,22 @@ export default function Dashboard() {
                 <p className="mt-1 text-sm text-text-muted">Average score by upload month.</p>
                 {trendData.some((point) => point.avgRisk !== null) ? (
                   <>
-                    <div className="mt-4 h-32 w-full" aria-hidden="true">
+                    <div className="ledger-chart mt-4 w-full" aria-hidden="true">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={trendData} margin={{ left: -28, right: 8, top: 8 }}>
                           <CartesianGrid stroke="var(--rule)" vertical={false} />
                           <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={11} tickLine={false} axisLine={false} />
                           <YAxis stroke="var(--text-muted)" ticks={[0, 50, 100]} domain={[0, 100]} fontSize={11} tickLine={false} axisLine={false} />
-                          <Tooltip formatter={(value) => [value, 'Average score']} contentStyle={{ background: 'var(--bg-panel)', borderColor: 'var(--rule)' }}
+                          <Tooltip formatter={(value) => [value, 'Average score']} isAnimationActive={false} contentStyle={{ background: 'var(--bg-panel)', borderColor: 'var(--rule)' }}
                             labelStyle={{ color: 'var(--text-primary)' }} itemStyle={{ color: 'var(--text-secondary)' }} />
                           <Line dataKey="avgRisk" stroke="var(--accent)" strokeWidth={2} isAnimationActive={false} connectNulls={false} dot={{ r: 3, fill: 'var(--accent)' }} />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
                     <details className="mt-2 text-sm text-text-secondary">
-                      <summary className="min-h-8 cursor-pointer">Monthly scores</summary>
+                      <summary className="cursor-pointer">Monthly scores</summary>
                       <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-                        {trendData.map(({ name, avgRisk }) => <div className="contents" key={name}><dt>{name}</dt><dd>{avgRisk === null ? 'No reviews' : `${avgRisk} / 100`}</dd></div>)}
+                        {trendData.map(({ name, avgRisk }) => <div className="contents" key={name}><dt>{name}</dt><dd>{avgRisk === null ? 'No reviews' : `${number.format(avgRisk)} / 100`}</dd></div>)}
                       </dl>
                     </details>
                   </>

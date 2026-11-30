@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowDown, ArrowUpRight, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '../components/SiteHeader';
 import { Badge } from '../components/ui';
 import { useAuth } from '../lib/auth-context';
@@ -40,15 +40,15 @@ export default function Landing() {
 
   return (
     <>
-      <SiteHeader signIn />
+      <SiteHeader />
       <main id="main-content" tabIndex={-1}>
         <section className="frame landing-masthead">
           <h1 className="display-lg">Read the contract.<br />Decide what changes.</h1>
           <div className="landing-intro">
             <p className="lede">AuditMind pulls out contract clauses, shows what raised each flag, and keeps your decisions with the agreement.</p>
             <div className="flex flex-wrap items-center gap-2">
-              <Link to="/login" className="action action-primary">Start a review <ArrowUpRight size={17} aria-hidden="true" /></Link>
-              <a href="#how-it-works" className="action action-ghost">How it works <ArrowDown size={15} aria-hidden="true" /></a>
+              <Link to="/login" className="action action-primary">Start a review</Link>
+              <a href="#how-it-works" className="action action-ghost">How it works</a>
             </div>
           </div>
         </section>
@@ -62,15 +62,14 @@ export default function Landing() {
             <div className="sample-tabs" role="group" aria-label="Sample findings">
               {samples.map(({ title, section }, index) => (
                 <button key={title} type="button" aria-pressed={sampleIndex === index} onClick={() => setSampleIndex(index)}>
-                  <span className="eyebrow">{section}</span>
+                  <span className="supporting-text">{section}</span>
                   <span>{title}</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="sample-reading" key={sample.section}>
-            <div className="sample-paper grain">
-              <p className="eyebrow">Original clause</p>
+            <div className="sample-paper">
               <h3 className="section-title">{sample.title}</h3>
               <blockquote className="reading">
                 {splitByMatchedTerms(sample.text, [...sample.terms]).map((segment, index) =>
@@ -89,9 +88,8 @@ export default function Landing() {
         <section id="how-it-works" className="frame editorial-section">
           <h2 className="section-title">From upload to decision</h2>
           <ol className="step-list">
-            {steps.map(([title, description], index) => (
+            {steps.map(([title, description]) => (
               <li key={title}>
-                <span className="eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <div>
                   <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
                   <p className="reading mt-1 text-text-secondary">{description}</p>

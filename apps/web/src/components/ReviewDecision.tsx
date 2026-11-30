@@ -17,13 +17,14 @@ export function ReviewDecision({ review, busy, save }: Props) {
   const [note, setNote] = useState(review?.note ?? '');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+  const [noteInvalid, setNoteInvalid] = useState(false);
   const requiresNote = Boolean(outcome && outcome !== 'accepted');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!outcome || busy) return;
     if (requiresNote && !note.trim()) {
-      setError('Add a note explaining what needs to happen next.');
+      setNoteInvalid(true);
       return;
     }
     setError('');
@@ -60,7 +61,7 @@ export function ReviewDecision({ review, busy, save }: Props) {
         <div className="grid gap-1">
           <label htmlFor="decision-outcome" className="text-sm font-semibold">Decision</label>
           <select id="decision-outcome" className="field" value={outcome} required disabled={busy}
-            onChange={(event) => { setOutcome(event.target.value as ReviewOutcome | ''); setError(''); }}>
+            onChange={(event) => { setOutcome(event.target.value as ReviewOutcome | ''); setError(''); setNoteInvalid(false); }}>
             <option value="">Choose a decision</option>
             {REVIEW_OUTCOMES.map((value) => <option key={value} value={value}>{reviewLabels[value]}</option>)}
           </select>
@@ -68,7 +69,9 @@ export function ReviewDecision({ review, busy, save }: Props) {
         <div className="grid gap-1">
           <label htmlFor="decision-note" className="text-sm font-semibold">Reviewer note <span className="font-normal text-text-muted">({requiresNote ? 'required' : 'optional'})</span></label>
           <textarea id="decision-note" className="field decision-note" rows={3} maxLength={1000} required={requiresNote}
-            disabled={busy} value={note} onChange={(event) => setNote(event.target.value)} />
+            disabled={busy} value={note} aria-invalid={noteInvalid} aria-describedby={noteInvalid ? 'decision-note-error' : undefined}
+            onChange={(event) => { setNote(event.target.value); setNoteInvalid(false); }} />
+          {noteInvalid && <p id="decision-note-error" role="alert" className="text-sm text-risk-critical">Add a note explaining what needs to happen next.</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" size="sm" disabled={!outcome || busy}>Save decision</Button>

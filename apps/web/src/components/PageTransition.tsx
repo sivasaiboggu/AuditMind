@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 
-export function PageTransition({ children, animate }: { children: ReactNode; animate: boolean }) {
+export function PageTransition({ children }: { children: ReactNode }) {
   const routeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -12,5 +12,5 @@ export function PageTransition({ children, animate }: { children: ReactNode; ani
     window.scrollTo(0, 0);
   }, []);
 
-  return <div ref={routeRef} tabIndex={-1} className={animate ? 'outline-none animate-fade-in' : 'outline-none'}>{children}</div>;
+  return <div ref={routeRef} tabIndex={-1}>{children}</div>;
 }
