@@ -1,4 +1,5 @@
 import type { Clause, Contract, RiskLevel } from '@auditmind/shared-types';
+import { boundedRiskScore } from './dashboard';
 import { reviewLabels } from './review';
 
 const RISK_ORDER: RiskLevel[] = ['critical', 'high', 'medium', 'low'];
@@ -43,12 +44,13 @@ export function buildReportMarkdown(
   generatedAt = new Date(),
 ): string {
   const counts = countByRisk(clauses);
+  const score = boundedRiskScore(contract.overallRiskScore);
   const lines: string[] = [
     `# Contract Risk Report: ${contract.name}`,
     '',
     `Generated ${generatedAt.toISOString().slice(0, 10)} by AuditMind.`,
     '',
-    `Overall risk score: ${contract.overallRiskScore} / 100`,
+    `Overall risk score: ${score === null ? 'Unavailable' : `${score} / 100`}`,
     '',
     '## Summary',
     '',

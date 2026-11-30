@@ -46,3 +46,9 @@ test('a stored clause with no number sorts as unnumbered instead of throwing', (
   assert.deepEqual(sortClausesByNumber(clauses).map(c => c.title),
     ['Unnumbered', 'Also unnumbered', 'A', 'B']);
 });
+
+test('preamble precedes numbered clauses and unparseable labels retain input order at the end', () => {
+  const input = ['Section 2', 'Preamble', 'Zoning Notes', 'Appendix A', 'Section 10'];
+  assert.deepEqual(sortClausesByNumber(input.map(number => ({ number }))).map(c => c.number),
+    ['Preamble', 'Section 2', 'Section 10', 'Zoning Notes', 'Appendix A']);
+});

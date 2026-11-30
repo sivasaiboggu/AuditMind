@@ -1,5 +1,33 @@
 import type { Contract } from '@auditmind/shared-types';
 
+export function boundedRiskScore(score: number): number | null {
+  return Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : null;
+}
+
+export function averageCompletedRisk(
+  contracts: Pick<Contract, 'status' | 'overallRiskScore'>[],
+): number | null {
+  let sum = 0;
+  let count = 0;
+  for (const contract of contracts) {
+    if (contract.status !== 'completed') continue;
+    const score = boundedRiskScore(contract.overallRiskScore);
+    if (score === null) continue;
+    sum += score;
+    count += 1;
+  }
+  return count === 0 ? null : Math.round(sum / count);
+}
+
+export function compareRiskScores(a: number, b: number, direction: 'asc' | 'desc'): number {
+  const left = boundedRiskScore(a);
+  const right = boundedRiskScore(b);
+  if (left === right) return 0;
+  if (left === null) return 1;
+  if (right === null) return -1;
+  return direction === 'asc' ? left - right : right - left;
+}
+
 export type RiskBucket = 'critical' | 'high' | 'medium' | 'low';
 
 /** Risk bucket matching the distribution chart thresholds. One function
@@ -30,9 +58,7 @@ export function matchesRiskFilter(
 
 export interface TrendPoint {
   name: string;
-  /** Average risk of completed contracts that month, or null when none
-   * finished that month. Null — not 0 — so the chart leaves a gap
-   * instead of plotting "zero risk" for a month with no data. */
+  /** Average valid score for completed contracts, or null to leave a chart gap. */
   avgRisk: number | null;
 }
 
@@ -42,8 +68,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
  * (oldest first). Only completed contracts count: a processing contract
  * still carries its placeholder score of 0, which would drag the average
  * down, and a failed one has no review behind its score at all.
- * Contracts with a missing or unparseable date are skipped, never
- * silently filed under the current month. */
+ * Contracts with invalid dates or non-finite scores are skipped. */
 export function buildTrendData(
   contracts: Pick<Contract, 'status' | 'createdAt' | 'overallRiskScore'>[],
   now = new Date(),
@@ -58,8 +83,9 @@ export function buildTrendData(
     const date = new Date(contract.createdAt);
     if (!Number.isFinite(date.getTime())) continue;
     const bucket = buckets.find((b) => b.monthIndex === date.getMonth() && b.year === date.getFullYear());
-    if (!bucket) continue;
-    bucket.sum += contract.overallRiskScore || 0;
+    const score = boundedRiskScore(contract.overallRiskScore);
+    if (!bucket || score === null) continue;
+    bucket.sum += score;
     bucket.count += 1;
   }
   return buckets.map((b) => ({

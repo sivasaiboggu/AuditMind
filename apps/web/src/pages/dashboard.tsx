@@ -1,5 +1,5 @@
 import { jobStatusNotice } from '../lib/job-status';
-import { buildTrendData, countByRiskBucket, countHighRiskCompleted, matchesRiskFilter, riskBucket } from '../lib/dashboard';
+import { averageCompletedRisk, boundedRiskScore, buildTrendData, compareRiskScores, countByRiskBucket, countHighRiskCompleted, matchesRiskFilter, riskBucket } from '../lib/dashboard';
 import { workspaceGuard } from '../lib/workspace-guard';
 import { reviewQueueState } from '../lib/review';
 import { authenticatedFetch } from '../lib/api';
@@ -117,15 +117,8 @@ export default function Dashboard() {
   // the card captions this "of N analysed", so a processing or failed
   // contract must never count even if it ever carries a score.
   const highRiskContracts = countHighRiskCompleted(contracts);
-  // Average risk over completed contracts only; a processing contract
-  // still carries its placeholder score of 0, and a non-finite score
-  // from a stale row must not turn the average into NaN.
-  const avgRiskScore = completedContracts.length > 0
-    ? Math.round(completedContracts.reduce((acc, c) => acc + (Number.isFinite(c.overallRiskScore) ? c.overallRiskScore : 0), 0) / completedContracts.length)
-    : 0;
+  const avgRiskScore = averageCompletedRisk(contracts);
 
-  // Average risk over completed contracts only; a processing contract
-  // still carries its placeholder score of 0.
   const trendData = useMemo(() => buildTrendData(contracts), [contracts]);
 
   const riskCounts = useMemo(() => countByRiskBucket(contracts), [contracts]);
@@ -154,8 +147,8 @@ export default function Dashboard() {
       new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     switch (sortBy) {
       case 'date-asc': return [...filtered].sort(byDate);
-      case 'risk-desc': return [...filtered].sort((a, b) => b.overallRiskScore - a.overallRiskScore);
-      case 'risk-asc': return [...filtered].sort((a, b) => a.overallRiskScore - b.overallRiskScore);
+      case 'risk-desc': return [...filtered].sort((a, b) => compareRiskScores(a.overallRiskScore, b.overallRiskScore, 'desc'));
+      case 'risk-asc': return [...filtered].sort((a, b) => compareRiskScores(a.overallRiskScore, b.overallRiskScore, 'asc'));
       case 'name-asc': return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
       case 'date-desc':
       default: return [...filtered].sort((a, b) => byDate(b, a));
@@ -256,7 +249,7 @@ export default function Dashboard() {
             <div className="metric-lead"><dt>Contracts</dt><dd>{number.format(contracts.length)}</dd><dd className="metric-meta">{number.format(completedContracts.length)} analyzed</dd></div>
             <div><dt>High or critical</dt><dd>{number.format(highRiskContracts)}</dd><dd className="metric-meta">Of {number.format(completedContracts.length)} analyzed</dd></div>
             <div><dt>In analysis</dt><dd>{number.format(contracts.filter((c) => c.status === 'processing').length)}</dd></div>
-            <div><dt>Average score</dt><dd className={completedContracts.length ? undefined : 'metric-unavailable'}>{completedContracts.length ? number.format(avgRiskScore) : 'Unavailable'}</dd>{completedContracts.length > 0 && <dd className="metric-meta">Out of 100</dd>}</div>
+            <div><dt>Average score</dt><dd className={avgRiskScore === null ? 'metric-unavailable' : undefined}>{avgRiskScore === null ? 'Unavailable' : number.format(avgRiskScore)}</dd>{avgRiskScore !== null && <dd className="metric-meta">Out of 100</dd>}</div>
           </dl>
         )}
 
@@ -330,6 +323,7 @@ export default function Dashboard() {
                   const completed = contract.status === 'completed';
                   const deleting = confirmingDeleteId === contract.id;
                   const notice = jobStatusNotice(contract);
+                  const riskScore = boundedRiskScore(contract.overallRiskScore);
                   const risk = riskBucket(contract.overallRiskScore);
                   return (
                     <li className="ledger-row" key={contract.id}>
@@ -352,7 +346,7 @@ export default function Dashboard() {
                       </div>
                       <div className="ledger-status">
                         {getStatusBadge(contract.status)}
-                        {completed && <span className={`tnum text-sm font-semibold capitalize ${riskColors[risk]}`}>{risk} risk ({number.format(contract.overallRiskScore)} / 100)</span>}
+                        {completed && riskScore !== null && <span className={`tnum text-sm font-semibold capitalize ${riskColors[risk]}`}>{risk} risk ({number.format(riskScore)} / 100)</span>}
                         {contract.reviewProgress && <ReviewProgress {...contract.reviewProgress} />}
                       </div>
                       {deleting ? (
