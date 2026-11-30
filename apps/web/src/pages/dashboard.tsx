@@ -39,7 +39,7 @@ export default function Dashboard() {
   const [refreshVersion, setRefreshVersion] = useState(0);
 
   // First-load state: distinguishes "no contracts yet" from "still fetching".
-  const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [loadStatus, setHasLoaded] = useState<'loading' | 'ready' | 'error'>('loading');
   const hasLoaded = loadStatus !== 'loading';
 
   const [params, setParams] = useSearchParams();
@@ -83,11 +83,11 @@ export default function Dashboard() {
         const data = await response.json();
         if (current() && read === listRead.current) {
           setContracts(data);
-          setLoadStatus('ready');
+          setHasLoaded('ready');
         }
       } catch {
         if (current() && read === listRead.current) {
-          setLoadStatus('error');
+          setHasLoaded('error');
         }
       }
     };
@@ -217,7 +217,7 @@ export default function Dashboard() {
   };
 
   const handleRefresh = () => {
-    if (contracts.length === 0) setLoadStatus('loading');
+    if (contracts.length === 0) setHasLoaded('loading');
     setRefreshVersion(value => value + 1);
     if (contracts.length > 0) addToast('Refreshing contracts…', 'info');
   };
