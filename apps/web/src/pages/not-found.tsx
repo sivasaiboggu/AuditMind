@@ -8,7 +8,6 @@ export default function NotFound() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="frame page-stack entry-layout">
         <div className="entry-lead">
-          <p className="eyebrow">Error 404</p>
           <h1 className="page-title">Page not found</h1>
           <p className="lede">Check the address, or return to your contracts.</p>
           <div className="flex flex-wrap gap-3">

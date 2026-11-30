@@ -1,4 +1,4 @@
-import { ArrowUpRight, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../lib/theme';
 
@@ -27,14 +27,13 @@ export function ThemeControl() {
   );
 }
 
-export function SiteHeader({ signIn = false }: { signIn?: boolean }) {
+export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="frame flex min-h-16 flex-wrap items-center justify-between gap-x-4 py-2">
         <Brand />
         <div className="flex items-center gap-2 sm:gap-4">
           <ThemeControl />
-          {signIn && <Link to="/login" className="action action-ghost">Sign in <ArrowUpRight size={16} aria-hidden="true" /></Link>}
         </div>
       </div>
     </header>

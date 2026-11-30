@@ -4,7 +4,7 @@ import { useContractStore } from '../store/contractStore';
 import { useAuth } from '../lib/auth-context';
 import { Brand, ThemeControl } from './SiteHeader';
 
-export function Navbar({ onLogout }: { onLogout: () => Promise<void> }) {
+export function Navbar({ onLogout, showUpload = true }: { onLogout: () => Promise<void>; showUpload?: boolean }) {
   const activeContract = useContractStore((state) => state.activeContract);
   const { user } = useAuth();
 
@@ -14,7 +14,7 @@ export function Navbar({ onLogout }: { onLogout: () => Promise<void> }) {
         <Brand to="/dashboard" />
         <nav className="workspace-links" aria-label="Workspace">
           <NavLink to="/dashboard">Contracts</NavLink>
-          <NavLink to="/upload">Upload</NavLink>
+          {showUpload && <NavLink to="/upload">Upload</NavLink>}
           {activeContract && <NavLink to={`/contract/${activeContract.id}`}>Review</NavLink>}
         </nav>
         <div className="workspace-account">

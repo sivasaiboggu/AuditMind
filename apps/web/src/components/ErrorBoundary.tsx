@@ -17,7 +17,6 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
     return (
       <main id="main-content" tabIndex={-1} className="frame page-stack">
         <div className="entry-lead">
-          <p className="eyebrow">Application error</p>
           <h1 className="page-title">This page couldn’t load</h1>
           <p className="lede">Reload the page to try again, or return to your contracts.</p>
           <div className="flex flex-wrap gap-3">

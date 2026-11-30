@@ -180,8 +180,8 @@ export default function UploadPage() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      // Reset the input so picking the same file again — after a rejection
-      // or an interrupted upload — fires onChange instead of being ignored.
+      // Reset the input so picking the same file again, after a rejection
+      // or an interrupted upload fires onChange instead of being ignored.
       e.target.value = '';
       handleUploadFile(file);
     }
@@ -206,7 +206,7 @@ export default function UploadPage() {
           <section className="sheet min-w-0" aria-labelledby="document-title">
             <div className="ledger-header">
               <h2 id="document-title" className="text-xl font-semibold tracking-tight">Contract file</h2>
-              <span className="eyebrow">One file · up to {FILE_SIZE_LIMIT_MB} MB</span>
+              <span className="supporting-text">One file up to {FILE_SIZE_LIMIT_MB} MB</span>
             </div>
             <div className="p-4 sm:p-6">
               {error && (

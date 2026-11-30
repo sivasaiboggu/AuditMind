@@ -41,7 +41,7 @@ export function splitByMatchedTerms(text: string, terms: string[]): TextSegment[
 }
 
 /** One mono line for the evidence strip: "indemnify · negligence". */
-export function formatMatchedTerms(terms: string[] | undefined): string {
+export function formatMatchedTerms(terms: string[] | undefined, separator = ' · '): string {
   if (!terms || terms.length === 0) return '';
-  return [...new Set(terms.map((t) => t.trim()).filter(Boolean))].join(' · ');
+  return [...new Set(terms.map((t) => t.trim()).filter(Boolean))].join(separator);
 }
