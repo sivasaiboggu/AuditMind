@@ -138,7 +138,7 @@ export default function UploadPage() {
             ws.close();
             setIsAnalyzing(false);
             setProgress(null);
-            setError(progressData.message || 'Analysis pipeline processing failed.');
+            setError(progressData.message || 'The reading failed. Try again.');
           }
         }
       };
@@ -200,12 +200,12 @@ export default function UploadPage() {
             <ArrowLeft size={16} aria-hidden="true" /> All contracts
           </Link>
           <h1 className="page-title">Upload a contract</h1>
-          <p className="lede">Choose one agreement. AuditMind extracts the clauses and opens your review when analysis finishes.</p>
+          <p className="lede">Choose one agreement. The clauses are read and your review opens when the reading is done.</p>
         </header>
         <div className="upload-layout">
           <section className="sheet min-w-0" aria-labelledby="document-title">
             <div className="ledger-header">
-              <h2 id="document-title" className="text-xl font-semibold tracking-tight">Contract file</h2>
+              <h2 id="document-title" className="section-title">Contract file</h2>
               <span className="supporting-text">One file up to {FILE_SIZE_LIMIT_MB} MB</span>
             </div>
             <div className="p-4 sm:p-6">
@@ -226,15 +226,21 @@ export default function UploadPage() {
                       ? 'Uploading requires a configured sign-in provider. Ask the installation operator to connect one.'
                       : 'The previous file may already be in the queue. Check the contract list before trying again.'}
                   </p>
-                  <Link to="/dashboard" className="action action-outline">Go to contracts</Link>
+                  <Link to="/dashboard" className="action action-outline">All contracts</Link>
                 </div>
               ) : (
                 <div className="dropzone" data-active={isDragOver} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
                   {isAnalyzing && progress ? (
                     <div className="grid w-full max-w-md gap-3 text-left">
-                      <div className="flex justify-between gap-3">
-                        <p className="font-semibold" role="status">{progress.message}</p>
-                        {percent !== undefined && <span className="font-mono tnum">{percent}%</span>}
+                      <div className="flex items-center gap-4">
+                        <svg className="progress-ring size-14 shrink-0" viewBox="0 0 64 64" aria-hidden="true">
+                          <circle cx="32" cy="32" r="26" fill="none" stroke="var(--rule)" strokeWidth="5" />
+                          <circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" strokeDasharray="163.36" strokeDashoffset={163.36 * (1 - (percent ?? 0) / 100)} />
+                        </svg>
+                        <div className="flex min-w-0 flex-1 justify-between gap-3">
+                          <p className="font-semibold" role="status">{progress.message}</p>
+                          {percent !== undefined && <span className="tnum">{percent}%</span>}
+                        </div>
                       </div>
                       <div className="upload-progress" role="progressbar" aria-label="Contract analysis progress" aria-valuenow={percent}>
                         <span style={{ '--progress': (percent ?? 0) / 100 } as CSSProperties} />
@@ -255,7 +261,7 @@ export default function UploadPage() {
             </div>
           </section>
           <aside className="margin-note self-start">
-            <h2 className="text-lg font-semibold">Before you upload</h2>
+            <h2 className="font-semibold">Before you upload</h2>
             <p className="reading mt-2 text-text-secondary">Use a file with selectable text. If the document is a scan, run OCR first.</p>
             <p className="reading mt-3 text-text-secondary">Only upload agreements you have permission to share. <Link to="/privacy" className="text-link">How files are handled</Link></p>
           </aside>

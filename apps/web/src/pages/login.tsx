@@ -86,7 +86,7 @@ export default function Login() {
               {verify ? (
                 <div className="grid gap-2">
                   <label htmlFor="otp">Verification code</label>
-                  <input id="otp" ref={codeInput} className="field font-mono" type="text" inputMode="numeric" autoComplete="one-time-code"
+                  <input id="otp" ref={codeInput} className="field tnum" type="text" inputMode="numeric" autoComplete="one-time-code"
                     maxLength={6} value={code} required aria-invalid={invalid} aria-describedby={invalid ? 'sign-in-error' : undefined}
                     onChange={(event) => { setCode(event.target.value); resetError(); }} />
                 </div>

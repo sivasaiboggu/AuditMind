@@ -75,16 +75,16 @@ describe('buildReportMarkdown', () => {
         text: 'This agreement lasts 12 months.', riskExplanation: 'Standard term.',
         suggestedRedline: undefined }),
     ]);
-    assert.match(md, /# Contract Risk Report: Master Services Agreement/);
-    assert.match(md, /Overall risk score: 72 \/ 100/);
-    assert.match(md, /- Critical risk: 1/);
-    assert.match(md, /- Low risk: 1/);
+    assert.match(md, /# Contract Review: Master Services Agreement/);
+    assert.match(md, /Overall: 72 \/ 100/);
+    assert.match(md, /- Critical: 1/);
+    assert.match(md, /- Low: 1/);
     assert.match(md, /## Section 4\.2: Indemnification/);
     assert.match(md, /The client shall indemnify the provider without limit\./);
     assert.match(md, /Why it matters: Unlimited liability is unusual and risky\./);
     assert.match(md, /Suggested revision: Cap liability at the fees paid in the last 12 months\./);
     assert.match(md, /## 1\.1: Term/);
-    assert.match(md, /AI output needs legal review/);
+    assert.match(md, /Findings need legal review/);
   });
 
   it('omits the revision line when a clause has no redline', () => {
@@ -99,14 +99,14 @@ describe('buildReportMarkdown', () => {
       clause({ matchedTerms: ['indemnify', 'negligence'] }),
       clause({ id: 'cl-2', matchedTerms: undefined }),
     ]);
-    assert.match(md, /Matched words: indemnify, negligence/);
-    assert.equal(md.match(/Matched words:/g)?.length, 1);
+    assert.match(md, /This part matches: indemnify, negligence/);
+    assert.equal(md.match(/This part matches:/g)?.length, 1);
   });
 
   it('states plainly when there are no clauses', () => {
     const md = buildReportMarkdown(contract, []);
     assert.match(md, /No clause results are available for this contract\./);
-    assert.match(md, /Clauses analysed: 0/);
+    assert.match(md, /Clauses read: 0/);
   });
 
   it('does not invent content: every clause line comes from the input', () => {
@@ -118,8 +118,8 @@ describe('buildReportMarkdown', () => {
     const md = buildReportMarkdown(contract, [
       clause({ riskLevel: 'toString' as RiskLevel }),
     ]);
-    assert.match(md, /- Critical risk: 0/);
-    assert.match(md, /- High risk: 0/);
+    assert.match(md, /- Critical: 0/);
+    assert.match(md, /- High: 0/);
     assert.doesNotMatch(md, /function toString/);
   });
 });
@@ -127,6 +127,6 @@ describe('buildReportMarkdown', () => {
 it('reports an invalid overall score as unavailable', () => {
   for (const overallRiskScore of [Infinity, -Infinity, NaN]) {
     const md = buildReportMarkdown({ ...contract, overallRiskScore }, []);
-    assert.match(md, /^Overall risk score: Unavailable$/m);
+    assert.match(md, /^Overall: Unavailable$/m);
   }
 });

@@ -30,7 +30,6 @@ export default {
       fontFamily: {
         sans: ['var(--font-text)'],
         display: ['var(--font-display)'],
-        mono: ['var(--font-mono)'],
       },
       boxShadow: { inset: 'var(--shadow-1)', sheet: 'var(--shadow-2)', floating: 'var(--shadow-3)' },
       borderRadius: { DEFAULT: 'var(--radius-control)' },

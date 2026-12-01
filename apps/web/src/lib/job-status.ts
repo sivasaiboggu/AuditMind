@@ -11,7 +11,7 @@ export function jobStatusNotice(contract: Contract): string | null {
     return `File retrieval was interrupted. Attempt ${attempts} of 3; next automatic attempt${time}.`;
   }
   if (contract.processingError === 'ANALYSIS_INCOMPLETE') {
-    return 'Analysis did not finish. No completed review is available. Check service configuration and the stored file before retrying.';
+    return 'The reading did not finish. No completed review is available. Check service configuration and the stored file before retrying.';
   }
   if (contract.status === 'processing' && attempts > 0) return `Processing attempt ${attempts} of 3.`;
   return null;

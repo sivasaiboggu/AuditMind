@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from './lib/auth-context';
 import { ThemeProvider } from './lib/theme';
 import { ProtectedRoute, RouteLoading } from './components/protected-route';
@@ -15,7 +16,7 @@ const NotFound = lazy(() => import('./pages/not-found'));
 const Legal = lazy(() => import('./pages/legal'));
 
 const routeTitles: Record<string, string> = {
-  '/': 'Contract risk review',
+  '/': 'Read a contract',
   '/login': 'Sign in',
   '/dashboard': 'Contracts',
   '/upload': 'Upload a contract',
@@ -57,14 +58,16 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <ErrorBoundary>
-        <AuthProvider>
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </AuthProvider>
-      </ErrorBoundary>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <ErrorBoundary>
+          <AuthProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </AuthProvider>
+        </ErrorBoundary>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

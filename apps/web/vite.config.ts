@@ -4,11 +4,11 @@ import { createRequire } from 'node:module';
 import path from 'path';
 
 const resolve = createRequire(import.meta.url).resolve;
-const latinFont = normalizePath(resolve('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2'));
+const latinFont = normalizePath(resolve('@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2'));
 
 export default defineConfig({
   plugins: [react(), {
-    name: 'preload-source-serif',
+    name: 'preload-libre-franklin',
     transformIndexHtml: {
       order: 'pre',
       handler(_html, { server }) {
@@ -32,6 +32,7 @@ export default defineConfig({
           vendor: ['react', 'react-dom', 'react-router-dom'],
           supabase: ['@supabase/supabase-js'],
           ui: ['lucide-react'],
+          motion: ['framer-motion'],
           store: ['zustand'],
         },
       },

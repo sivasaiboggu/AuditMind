@@ -21,10 +21,10 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 type RiskFilter = 'all' | 'critical' | 'high' | 'medium' | 'low';
 
-const statuses = [['all', 'All statuses'], ['completed', 'Analyzed'], ['processing', 'Analyzing'], ['failed', 'Failed'], ['queued', 'Queued']] as const;
+const statuses = [['all', 'All statuses'], ['completed', 'Read'], ['processing', 'Reading'], ['failed', 'Failed'], ['queued', 'Queued']] as const;
 const riskLevels = ['Critical', 'High', 'Medium', 'Low'] as const;
-const sortOptions = [['date-desc', 'Newest first'], ['date-asc', 'Oldest first'], ['risk-desc', 'Highest risk'], ['risk-asc', 'Lowest risk'], ['name-asc', 'Name A–Z']] as const;
-const queues = [['all', 'All contracts'], ['to-review', 'To review'], ['reviewed', 'Decisions recorded'], ['analysis', 'Analysis status']] as const;
+const sortOptions = [['date-desc', 'Newest first'], ['date-asc', 'Oldest first'], ['risk-desc', 'Needs the most attention'], ['risk-asc', 'Needs the least attention'], ['name-asc', 'Name A–Z']] as const;
+const queues = [['all', 'All contracts'], ['to-review', 'To review'], ['reviewed', 'Decisions recorded'], ['analysis', 'Reading status']] as const;
 type Queue = typeof queues[number][0];
 const riskColors = { critical: 'text-risk-critical', high: 'text-risk-high', medium: 'text-risk-medium', low: 'text-risk-low' } as const;
 const number = new Intl.NumberFormat();
@@ -98,9 +98,9 @@ export default function Dashboard() {
         void fetchContracts();
         const doc = payload.new as any;
         if (doc?.user_id !== user?.id) return;
-        if (payload.eventType === 'INSERT') setNotification(`Queued for analysis: ${doc.name}`);
+        if (payload.eventType === 'INSERT') setNotification(`Queued to be read: ${doc.name}`);
         else if (payload.eventType === 'UPDATE' && doc.status === 'completed') setNotification(`${doc.name} is ready to review.`);
-        else if (payload.eventType === 'UPDATE' && doc.status === 'failed') setNotification(`Analysis failed for ${doc.name}. Check the contract status.`);
+        else if (payload.eventType === 'UPDATE' && doc.status === 'failed') setNotification(`The reading failed for ${doc.name}. Check the contract status.`);
       }).subscribe();
     return () => {
       disposed = true;
@@ -113,8 +113,8 @@ export default function Dashboard() {
   // Compute stats based on active database entries
   const completedContracts = contracts.filter(c => c.status === 'completed');
   // Same buckets as the distribution chart and the risk filter: high risk
-  // is high or critical (>= 50), counted among completed analyses only,
-  // the card captions this "of N analysed", so a processing or failed
+  // is high or critical (>= 50), counted among completed readings only,
+  // the card captions this "of N read", so a processing or failed
   // contract must never count even if it ever carries a score.
   const highRiskContracts = countHighRiskCompleted(contracts);
   const avgRiskScore = averageCompletedRisk(contracts);
@@ -164,9 +164,9 @@ export default function Dashboard() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'completed':
-        return <Badge tone="success">Analyzed</Badge>;
+        return <Badge tone="success">Read</Badge>;
       case 'processing':
-        return <Badge tone="info">Analyzing</Badge>;
+        return <Badge tone="info">Reading</Badge>;
       case 'failed':
         return <Badge tone="danger">Failed</Badge>;
       default:
@@ -248,7 +248,7 @@ export default function Dashboard() {
           <section className="sheet ledger" aria-labelledby="register-title">
             <div className="ledger-header">
               <div className="ledger-heading">
-                <h2 id="register-title" className="text-xl font-semibold tracking-tight">Review queue</h2>
+                <h2 id="register-title" className="section-title">Review queue</h2>
                 {hasLoaded && !demo && <p className="supporting-text tnum" role="status">{number.format(filteredContracts.length)}{filtersActive ? ` of ${number.format(contracts.length)}` : ''} contracts</p>}
               </div>
               {(loadStatus === 'ready' || contracts.length > 0) && !demo && <Button variant="ghost" size="sm" onClick={handleRefresh} aria-label="Refresh contracts"><RefreshCw size={16} aria-hidden="true" /> Refresh</Button>}
@@ -334,14 +334,14 @@ export default function Dashboard() {
                           ) : <p className="ledger-name">{contract.name}</p>}
                           <p className="mt-1 break-words text-sm text-text-muted" title={contract.id}>
                             <time dateTime={contract.createdAt}>{Number.isFinite(Date.parse(contract.createdAt)) ? dateFormat.format(new Date(contract.createdAt)) : 'Date unavailable'}</time>
-                            <span className="ml-2 font-mono text-xs">{contract.id.slice(0, 8)}</span>
+                            <span className="ml-2 text-xs tnum">{contract.id.slice(0, 8)}</span>
                           </p>
                           {notice && <p className="mt-2 text-sm text-risk-medium">{notice}</p>}
                         </div>
                       </div>
                       <div className="ledger-status">
                         {getStatusBadge(contract.status)}
-                        {completed && riskScore !== null && <span className={`ledger-score tnum ${riskColors[risk]}`}><strong>{number.format(riskScore)} / 100</strong><span>{risk[0].toUpperCase()}{risk.slice(1)} risk</span></span>}
+                        {completed && riskScore !== null && <span className={`ledger-score tnum ${riskColors[risk]}`}><strong>{number.format(riskScore)} / 100</strong><span>{risk[0].toUpperCase()}{risk.slice(1)}</span></span>}
                         {contract.reviewProgress && <ReviewProgress {...contract.reviewProgress} />}
                       </div>
                       {deleting ? (
@@ -366,17 +366,17 @@ export default function Dashboard() {
           {hasLoaded && contracts.length > 0 && (
             <aside className="ledger-aside" aria-label="Risk overview">
               <section aria-labelledby="totals-title">
-                <h2 id="totals-title" className="text-xl font-semibold">Workspace totals</h2>
+                <h2 id="totals-title" className="section-title">Workspace totals</h2>
                 <dl className="ledger-metrics">
-                  <div><dt>Contracts</dt><dd>{number.format(contracts.length)}</dd><dd className="metric-meta">{number.format(completedContracts.length)} analyzed</dd></div>
-                  <div><dt>High or critical</dt><dd>{number.format(highRiskContracts)}</dd><dd className="metric-meta">Of {number.format(completedContracts.length)} analyzed</dd></div>
-                  <div><dt>In analysis</dt><dd>{number.format(contracts.filter((c) => c.status === 'processing').length)}</dd></div>
-                  <div><dt>Average score</dt><dd className={avgRiskScore === null ? 'metric-unavailable' : undefined}>{avgRiskScore === null ? 'Unavailable' : number.format(avgRiskScore)}</dd>{avgRiskScore !== null && <dd className="metric-meta">Out of 100</dd>}</div>
+                  <div><dt>Contracts</dt><dd>{number.format(contracts.length)}</dd><dd className="metric-meta">{number.format(completedContracts.length)} read</dd></div>
+                  <div><dt>High or critical</dt><dd>{number.format(highRiskContracts)}</dd><dd className="metric-meta">Of {number.format(completedContracts.length)} read</dd></div>
+                  <div><dt>Being read</dt><dd>{number.format(contracts.filter((c) => c.status === 'processing').length)}</dd></div>
+                  <div><dt>Average</dt><dd className={avgRiskScore === null ? 'metric-unavailable' : undefined}>{avgRiskScore === null ? 'Unavailable' : number.format(avgRiskScore)}</dd>{avgRiskScore !== null && <dd className="metric-meta">Out of 100</dd>}</div>
                 </dl>
               </section>
               <section aria-labelledby="distribution-title">
-                <h2 id="distribution-title" className="text-xl font-semibold tracking-tight">Risk distribution</h2>
-                <p className="mt-1 text-sm text-text-muted">Analyzed contracts by risk level.</p>
+                <h2 id="distribution-title" className="section-title">What needs a second look</h2>
+                <p className="mt-1 text-sm text-text-muted">Contracts already read, grouped by level.</p>
                 <dl className="mt-4 grid gap-3">
                   {riskLevels.map((label) => {
                     const key = label.toLowerCase() as Exclude<RiskFilter, 'all'>;
@@ -385,15 +385,15 @@ export default function Dashboard() {
                       <div className="distribution-row" key={label}>
                         <dt className="text-sm font-medium">{label}</dt>
                         <dd className="risk-bar" aria-hidden="true"><span style={{ transform: `scaleX(${count / Math.max(completedContracts.length, 1)})`, background: `var(--risk-${key})` }} /></dd>
-                        <dd className="font-mono text-xs tnum">{number.format(count)}</dd>
+                        <dd className="text-xs tnum">{number.format(count)}</dd>
                       </div>
                     );
                   })}
                 </dl>
               </section>
               <section aria-labelledby="trend-title">
-                <h2 id="trend-title" className="text-xl font-semibold tracking-tight">Risk over time</h2>
-                <p className="mt-1 text-sm text-text-muted">Average score by upload month.</p>
+                <h2 id="trend-title" className="section-title">Findings over time</h2>
+                <p className="mt-1 text-sm text-text-muted">Average by upload month.</p>
                 {trendData.some((point) => point.avgRisk !== null) ? (
                   <>
                     <div className="ledger-chart mt-4 w-full" aria-hidden="true">
@@ -402,7 +402,7 @@ export default function Dashboard() {
                           <CartesianGrid stroke="var(--rule)" vertical={false} />
                           <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={11} tickLine={false} axisLine={false} />
                           <YAxis stroke="var(--text-muted)" ticks={[0, 50, 100]} domain={[0, 100]} fontSize={11} tickLine={false} axisLine={false} />
-                          <Tooltip formatter={(value) => [value, 'Average score']} isAnimationActive={false} contentStyle={{ background: 'var(--bg-panel)', borderColor: 'var(--rule)' }}
+                          <Tooltip formatter={(value) => [value, 'Average']} isAnimationActive={false} contentStyle={{ background: 'var(--bg-panel)', borderColor: 'var(--rule)' }}
                             labelStyle={{ color: 'var(--text-primary)' }} itemStyle={{ color: 'var(--text-secondary)' }} />
                           <Line dataKey="avgRisk" stroke="var(--accent)" strokeWidth={2} isAnimationActive={false} connectNulls={false} dot={{ r: 3, fill: 'var(--accent)' }} />
                         </LineChart>

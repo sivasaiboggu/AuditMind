@@ -11,7 +11,7 @@ export default function NotFound() {
           <h1 className="page-title">Page not found</h1>
           <p className="lede">Check the address, or return to your contracts.</p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/dashboard" className="action action-primary">Go to contracts</Link>
+            <Link to="/dashboard" className="action action-primary">All contracts</Link>
             <button type="button" onClick={() => window.history.back()} className="action action-outline"><ArrowLeft size={16} aria-hidden="true" /> Go back</button>
           </div>
         </div>

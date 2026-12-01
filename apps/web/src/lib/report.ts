@@ -6,7 +6,7 @@ const RISK_ORDER: RiskLevel[] = ['critical', 'high', 'medium', 'low'];
 
 /** Count clauses per risk level, in critical-first order. The lookup is
  * guarded against prototype keys: clause rows arrive from the API, so an
- * unexpected level such as "toString" must be ignored, not counted —
+ * unexpected level such as "toString" must be ignored, not counted, or
  * `counts["toString"] += 1` on a plain object would corrupt the counts
  * with a coerced function string instead. */
 export function countByRisk(clauses: Clause[]): Record<RiskLevel, number> {
@@ -34,9 +34,9 @@ export function reportFileName(contract: Contract, generatedAt = new Date()): st
 }
 
 /**
- * Build a plain-text Markdown risk report from the contract and its clauses.
+ * Build a plain-text Markdown review report from the contract and its clauses.
  * Pure function: no network, no storage, no invented content — every line
- * comes from the contract record or the analysed clauses themselves.
+ * comes from the contract record or the read clauses themselves.
  */
 export function buildReportMarkdown(
   contract: Contract,
@@ -46,18 +46,18 @@ export function buildReportMarkdown(
   const counts = countByRisk(clauses);
   const score = boundedRiskScore(contract.overallRiskScore);
   const lines: string[] = [
-    `# Contract Risk Report: ${contract.name}`,
+    `# Contract Review: ${contract.name}`,
     '',
     `Generated ${generatedAt.toISOString().slice(0, 10)} by AuditMind.`,
     '',
-    `Overall risk score: ${score === null ? 'Unavailable' : `${score} / 100`}`,
+    `Overall: ${score === null ? 'Unavailable' : `${score} / 100`}`,
     '',
     '## Summary',
     '',
-    `- Clauses analysed: ${clauses.length}`,
+    `- Clauses read: ${clauses.length}`,
     `- Decisions recorded: ${clauses.filter((clause) => clause.review).length} of ${clauses.length}`,
     ...RISK_ORDER.map(
-      (level) => `- ${level[0].toUpperCase()}${level.slice(1)} risk: ${counts[level]}`,
+      (level) => `- ${level[0].toUpperCase()}${level.slice(1)}: ${counts[level]}`,
     ),
     '',
   ];
@@ -69,13 +69,13 @@ export function buildReportMarkdown(
       lines.push(
         clauseHeading(clause),
         '',
-        `Risk level: ${clause.riskLevel}`,
+        `Level: ${clause.riskLevel}`,
         '',
       );
       // The evidence behind the tier, when the pipeline stored it — never
-      // invented for clauses analysed before it was recorded.
+      // invented for clauses read before it was recorded.
       if (clause.matchedTerms && clause.matchedTerms.length > 0) {
-        lines.push(`Matched words: ${clause.matchedTerms.join(', ')}`, '');
+        lines.push(`This part matches: ${clause.matchedTerms.join(', ')}`, '');
       }
       lines.push(
         clause.text,
@@ -98,7 +98,7 @@ export function buildReportMarkdown(
   lines.push(
     '---',
     '',
-    'AI output needs legal review. This report is not legal advice.',
+    'Findings need legal review. This report is not legal advice.',
     '',
   );
   return lines.join('\n');

@@ -4,9 +4,10 @@ import { useTheme } from '../lib/theme';
 
 export function Brand({ to = '/' }: { to?: string }) {
   return (
-    <Link to={to} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-[1.5rem] font-semibold tracking-[-.045em]" aria-label="AuditMind home">
-      <svg className="size-7 text-accent-brand" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <path d="M5 5h16v18H5z M9 9h8m-8 5h8m-8 5h5 M21 5h3v6l-3 2" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <Link to={to} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-[1.5rem] font-semibold tracking-[-.03em]" aria-label="AuditMind home">
+      <svg className="size-8 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" fill="var(--accent)" />
+        <path d="M11 8h10v16H11z M14.5 12.5h3m-3 3.5h3m-3 3.5h2" stroke="var(--on-accent)" strokeWidth="1.6" strokeLinejoin="round" fill="none" />
       </svg>
       AuditMind
     </Link>

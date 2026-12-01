@@ -8,16 +8,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary Meta -->
-    <title>AuditMind | Contract risk review</title>
-    <meta name="description" content="Upload a contract, review clause risk scores with plain-English explanations and suggested revisions, and ask questions about the document. Outputs need legal review." />
-    <meta name="keywords" content="contract analysis, legal review, risk assessment, NDA review, compliance, contract auditing" />
+    <title>AuditMind | Read a contract</title>
+    <meta name="description" content="Upload a contract, read what needs a second look with plain explanations and suggested wording, and ask questions about the document. Findings need legal review." />
+    <meta name="keywords" content="contract review, legal review, NDA review, compliance, contract auditing" />
     <meta name="author" content="AuditMind" />
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="AuditMind | Contract risk review" />
-    <meta property="og:description" content="Upload a contract and review clause risk scores, explanations and suggested revisions. Outputs need legal review." />
+    <meta property="og:title" content="AuditMind | Read a contract" />
+    <meta property="og:description" content="Upload a contract and read what needs a second look, with plain explanations and suggested wording. Findings need legal review." />
     <meta property="og:image" content="https://auditmind.vercel.app/review-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -25,25 +25,24 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AuditMind | Contract risk review" />
-    <meta name="twitter:description" content="Upload a contract and review clause risk scores, explanations and suggested revisions. Outputs need legal review." />
+    <meta name="twitter:title" content="AuditMind | Read a contract" />
+    <meta name="twitter:description" content="Upload a contract and read what needs a second look, with plain explanations and suggested wording. Findings need legal review." />
 
     <meta name="twitter:image" content="https://auditmind.vercel.app/review-preview.png" />
 
     <!-- Theme -->
-    <meta name="theme-color" content="#131c15" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light dark" />
 
-    <!-- Apply the saved (or OS-preferred) theme before first paint to avoid a flash -->
+    <!-- Apply the saved theme before first paint to avoid a flash. The
+         evidence room is light by default; a saved dark choice is kept. -->
     <script>
       try {
         var storedTheme = localStorage.getItem('auditmind-theme');
-        var isDark = storedTheme
-          ? storedTheme === 'dark'
-          : !window.matchMedia || !window.matchMedia('(prefers-color-scheme: light)').matches;
+        var isDark = storedTheme ? storedTheme === 'dark' : false;
         document.documentElement.classList.toggle('dark', isDark);
       } catch (e) {
-        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('dark');
       }
     </script>
 

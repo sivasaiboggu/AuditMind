@@ -45,7 +45,7 @@ export default function Landing() {
         <section className="frame landing-masthead">
           <h1 className="display-lg">Read the contract.<br />Decide what changes.</h1>
           <div className="landing-intro">
-            <p className="lede">AuditMind pulls out contract clauses, shows what raised each flag, and keeps your decisions with the agreement.</p>
+            <p className="lede">AuditMind reads a contract, points to the parts that need a second look, and keeps your decisions with the agreement.</p>
             <div className="flex flex-wrap items-center gap-2">
               <Link to="/login" className="action action-primary">Start a review</Link>
               <a href="#how-it-works" className="action action-ghost">How it works</a>
@@ -71,14 +71,14 @@ export default function Landing() {
           <div className="sample-reading" key={sample.section}>
             <div className="sample-paper">
               <h3 className="section-title">{sample.title}</h3>
-              <blockquote className="reading ruled">
+              <blockquote className="reading">
                 {splitByMatchedTerms(sample.text, [...sample.terms]).map((segment, index) =>
                   segment.matched ? <strong key={index} className="evidence-mark">{segment.text}</strong> : segment.text,
                 )}
               </blockquote>
             </div>
             <div className="sample-evidence">
-              <Badge tone={sample.risk}>{sample.risk} risk</Badge>
+              <Badge tone={sample.risk}>{sample.risk[0].toUpperCase()}{sample.risk.slice(1)}</Badge>
               <h3>Why it was flagged</h3>
               <p className="reading text-text-secondary">{sample.explanation}</p>
             </div>
@@ -91,7 +91,7 @@ export default function Landing() {
             {steps.map(([title, description]) => (
               <li key={title}>
                 <div>
-                  <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
+                  <h3 className="font-semibold">{title}</h3>
                   <p className="reading mt-1 text-text-secondary">{description}</p>
                 </div>
               </li>

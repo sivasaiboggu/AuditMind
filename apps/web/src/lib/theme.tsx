@@ -5,16 +5,16 @@ export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'auditmind-theme';
 
-/** Default is the existing dark aesthetic; honour the OS preference otherwise. */
+/** Default is the light evidence room; a saved choice wins. */
 function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
   } catch {
-    // Storage unavailable (private mode, etc.) — fall through to OS default.
+    // Storage unavailable (private mode, etc.), so fall through to the default.
   }
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  return 'light';
 }
 
 interface ThemeContextValue {
@@ -24,7 +24,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'dark',
+  theme: 'light',
   toggleTheme: () => {},
   setTheme: () => {},
 });
@@ -36,7 +36,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#131c15' : '#f4efe2');
+      ?.setAttribute('content', theme === 'dark' ? '#1e1c1a' : '#ffffff');
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
     } catch {

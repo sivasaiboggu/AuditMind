@@ -21,7 +21,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
           <p className="lede">Reload the page to try again, or return to your contracts.</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="action action-primary" onClick={() => window.location.reload()}><RotateCcw size={16} aria-hidden="true" /> Reload page</button>
-            <a href="/dashboard" className="action action-outline">Go to contracts</a>
+            <a href="/dashboard" className="action action-outline">All contracts</a>
           </div>
         </div>
       </main>

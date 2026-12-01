@@ -1,3 +1,5 @@
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { drawerVariants } from '../lib/motion';
 import { authenticatedFetch, sendAuthenticated } from '../lib/api';
 import { buildReportMarkdown, countByRisk, reportFileName } from '../lib/report';
 import { splitByMatchedTerms, formatMatchedTerms } from '../lib/evidence';
@@ -5,6 +7,7 @@ import { workspaceGuard } from '../lib/workspace-guard';
 import { findReviewClause, nextUndecided, readClausePages, reviewLabel } from '../lib/review';
 import { chatHistory, interruptChat, INCOMPLETE_ANSWER } from '../lib/chat-stream';
 import { useState, useEffect, useRef, useMemo } from 'react';
+import type { ElementType } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useContractStore } from '../store/contractStore';
 import { useAuth } from '../lib/auth-context';
@@ -33,12 +36,12 @@ function SourceText({ clause }: { clause: Clause }) {
   const terms = clause.matchedTerms ?? [];
   return (
     <>
-      <blockquote className="margin-note reading ruled whitespace-pre-wrap text-text-secondary">
+      <blockquote className="reading whitespace-pre-wrap text-text-secondary">
         {splitByMatchedTerms(clause.text, terms).map((segment, index) => segment.matched
           ? <strong key={index} className="evidence-mark">{segment.text}</strong>
           : segment.text)}
       </blockquote>
-      {terms.length > 0 && <p className="mt-3 text-sm text-text-muted">Matched words: <span className="text-text-primary">{formatMatchedTerms(terms, ', ')}</span></p>}
+      {terms.length > 0 && <p className="mt-3 text-sm text-text-muted">This part matches: <span className="text-text-primary">{formatMatchedTerms(terms, ', ')}</span></p>}
     </>
   );
 }
@@ -148,8 +151,8 @@ export default function ContractView() {
     const rankB = riskRank[b.riskLevel];
     const label = (c: Clause) => c.number || c.title;
     return rankA === rankB
-      ? 'Both clauses have the same risk level.'
-      : `${label(rankA > rankB ? a : b)} has the higher risk level.`;
+      ? 'Both clauses need the same level of attention.'
+      : `${label(rankA > rankB ? a : b)} needs the most attention.`;
   }, [compareClauses]);
 
   // Same guarded counter as the report export: an unexpected risk level
@@ -318,7 +321,7 @@ export default function ContractView() {
 
     ws.onopen = () => {
       if (wsRef.current !== ws || !ownerCurrent()) return;
-      console.log('// WS: Connected to RAG chat drawer');
+      console.log('// WS: Connected to contract chat');
       setWsConnected(true);
       if (id) {
         void sendAuthenticated(ws, {
@@ -430,6 +433,167 @@ export default function ContractView() {
 
   const tab = showComparison && compareClauses.length === 2 ? 'compare' : activeTab;
 
+  // Finding panels: when the reader prefers reduced motion, render plain
+  // elements with no animation at all. A held-still animation timeline
+  // (for example a test harness with a fixed clock) can freeze a
+  // framer-motion exit, and mode="wait" then never mounts the next panel.
+  // Removing the motion here is the accessible-animation Tier 1 rule for
+  // movement, and it keeps panel swaps instant and deterministic.
+  const reduceMotion = useReducedMotion();
+  const FindingArticle: ElementType = reduceMotion ? 'article' : motion.article;
+  const DocumentSection: ElementType = reduceMotion ? 'section' : motion.section;
+  const PanelDiv: ElementType = reduceMotion ? 'div' : motion.div;
+  const panelMotionProps = reduceMotion ? {} : { variants: drawerVariants, initial: 'hidden' as const, animate: 'visible' as const, exit: 'exit' as const };
+  const panels = [
+    tab === 'analysis' && selectedClause && (
+      <FindingArticle key={`analysis-${selectedClause.id}`} className="review-content finding-content" {...panelMotionProps}>
+        <header className="review-reading-title">
+          <div className="min-w-0">
+            <h2 className="section-title break-words">{selectedClause.title}</h2>
+            {selectedClause.number && <p className="clause-number mt-2">{selectedClause.number}</p>}
+          </div>
+          <div className="review-score">
+            <Badge tone={selectedClause.riskLevel}>{selectedClause.riskLevel[0].toUpperCase()}{selectedClause.riskLevel.slice(1)}</Badge>
+            {Number.isFinite(selectedClause.riskScore) && <p className="text-sm text-text-secondary tnum"><strong className="text-xl text-text-primary">{selectedClause.riskScore}</strong> / 100</p>}
+          </div>
+        </header>
+        <div className="finding-layout">
+          <div className="finding-paper">
+            <section className="review-reading-section source-section">
+              <h3>Original clause</h3>
+              <SourceText clause={selectedClause} />
+            </section>
+            {selectedClause.suggestedRedline && (
+              <section className="review-reading-section">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3>Suggested revision</h3>
+                  <Button variant="outline" size="sm" onClick={() => void handleCopy(`redline-${selectedClause.id}`, selectedClause.suggestedRedline!)} aria-label="Copy suggested revision">
+                    {copiedId === `redline-${selectedClause.id}` ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                    <span aria-live="polite">{copiedId === `redline-${selectedClause.id}` ? 'Copied' : 'Copy'}</span>
+                  </Button>
+                </div>
+                <p className="reading whitespace-pre-wrap text-text-secondary">{selectedClause.suggestedRedline}</p>
+              </section>
+            )}
+            <Button variant="outline" onClick={() => {
+              setChatInput(`What should I check in ${selectedClause.number || selectedClause.title}?`);
+              setActiveTab('chat');
+            }}><MessageSquare size={16} aria-hidden="true" /> Ask about this clause</Button>
+          </div>
+          <aside className="finding-evidence" aria-label="Evidence and decision">
+            <section className="review-reading-section finding-explanation">
+              <h3>Why it needs a second look</h3>
+              <p className="reading text-text-secondary">{selectedClause.riskExplanation || 'No explanation is available for this finding.'}</p>
+              <details>
+                <summary className="text-sm font-semibold">What to check</summary>
+                <p className="reading mt-2 text-text-secondary">{nextSteps[selectedClause.riskLevel]}</p>
+              </details>
+            </section>
+            <ReviewDecision review={selectedClause.review} busy={saveBusy} save={(decision) => saveDecision(selectedClause.id, decision)} />
+          </aside>
+        </div>
+        <nav className="finding-navigation" aria-label="Move between clauses">
+          <Button variant="ghost" size="sm" disabled={selectedIndex === 0} onClick={() => openFinding(activeClauses[selectedIndex - 1])}><ArrowLeft size={16} aria-hidden="true" /> Previous clause</Button>
+          <Button variant="ghost" size="sm" disabled={selectedIndex === activeClauses.length - 1} onClick={() => openFinding(activeClauses[selectedIndex + 1])}>Next clause</Button>
+          {nextReview && <Button variant="outline" size="sm" onClick={() => {
+            setClauseQuery('');
+            setRiskFilter('all');
+            openFinding(nextReview);
+          }}>Next undecided</Button>}
+        </nav>
+      </FindingArticle>
+    ),
+
+    tab === 'document' && selectedClause && (
+      <DocumentSection key={`document-${selectedClause.id}`} className="review-content document-content" {...panelMotionProps} aria-labelledby="document-title">
+        <header className="review-reading-title">
+          <div>
+            <h2 id="document-title" className="section-title">Read the document</h2>
+            <p className="reading mt-2 text-text-secondary">Read the extracted text in section order.</p>
+          </div>
+          <a className="action action-outline" href={`#document-${selectedClause.id}`}>Jump to selected clause</a>
+        </header>
+        <ol className="document-sections">
+          {activeClauses.map((clause) => (
+            <li key={clause.id} id={`document-${clause.id}`} tabIndex={-1} data-selected={clause.id === selectedClause.id}>
+              <h3 className="font-semibold">{clause.title}</h3>
+              {clause.number && <p className="clause-number">{clause.number}</p>}
+              <p className="reading whitespace-pre-wrap">{clause.text}</p>
+              <Button size="sm" variant="outline" aria-label={`Open finding for ${clause.number || 'clause'} ${clause.title}`} onClick={() => openFinding(clause)}>Open finding</Button>
+            </li>
+          ))}
+        </ol>
+      </DocumentSection>
+    ),
+
+    tab === 'compare' && compareClauses.length === 2 && (
+      <PanelDiv key={`compare-${compareIds.join('-')}`} className="review-content" {...panelMotionProps}>
+        <header className="review-reading-title">
+          <div>
+            <h2 className="section-title">Compare clauses</h2>
+            <p className="reading mt-2 text-text-secondary">{compareSummary}</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={exitCompareMode}>Clear comparison</Button>
+        </header>
+        <div className="comparison-grid">
+          {compareClauses.map((clause) => (
+            <article key={clause.id} className="comparison-column">
+              <header className="grid gap-2">
+                <h3 className="font-semibold">{clause.title}</h3>
+                {clause.number && <p className="clause-number">{clause.number}</p>}
+                <Badge tone={clause.riskLevel}>{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)}{Number.isFinite(clause.riskScore) ? ` (${clause.riskScore} / 100)` : ''}</Badge>
+              </header>
+              <SourceText clause={clause} />
+              <section className="review-reading-section"><h4>Why it needs a second look</h4><p className="reading text-text-secondary">{clause.riskExplanation || 'No explanation is available.'}</p></section>
+              {clause.suggestedRedline && <section className="review-reading-section"><h4>Suggested revision</h4><p className="reading text-text-secondary">{clause.suggestedRedline}</p></section>}
+              <section className="review-reading-section"><h4>Next step</h4><p className="reading text-text-secondary">{nextSteps[clause.riskLevel]}</p></section>
+            </article>
+          ))}
+        </div>
+      </PanelDiv>
+    ),
+
+    tab === 'chat' && selectedClause && (
+      <PanelDiv key={`chat-${selectedClause.id}`} className="review-content" {...panelMotionProps}>
+        <header className="review-reading-title">
+          <div>
+            <h2 className="section-title">Contract chat</h2>
+            <p className="reading mt-2 text-text-secondary">Selected clause: {selectedClause.number ? `${selectedClause.number}, ` : ''}{selectedClause.title}</p>
+          </div>
+          <Badge tone={wsConnected ? 'success' : 'warning'}>{wsConnected ? 'Connected' : 'Offline'}</Badge>
+        </header>
+        <div ref={chatLogRef} className="chat-transcript" role="log" aria-label="Contract chat" tabIndex={0}>
+          {chatMessages.length === 0 && (
+            <p className="reading text-text-secondary">Ask about obligations, deadlines or specific wording.</p>
+          )}
+          {chatMessages.filter((message) => message.message).map((message) => (
+            <article key={message.id} className="chat-message" data-sender={message.sender}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="supporting-text">{message.sender === 'user' ? 'You' : message.message.startsWith(INCOMPLETE_ANSWER) ? 'Incomplete response' : 'AuditMind'}</p>
+                <button type="button" className="icon-control" aria-label="Copy message" onClick={() => void handleCopy(message.id, message.message)}>
+                  {copiedId === message.id ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                </button>
+              </div>
+              <p className="reading whitespace-pre-wrap text-text-secondary">{message.message}</p>
+            </article>
+          ))}
+        </div>
+        <div>
+          <form className="flex gap-2" onSubmit={handleSendChat}>
+            <input className="field min-w-0 flex-1" type="text" aria-label="Ask a question about this contract"
+              placeholder="Ask a question about the contract" value={chatInput} onChange={(event) => setChatInput(event.target.value)}
+              readOnly={isChatGenerating} />
+            <Button type="submit" size="icon" aria-label="Send message" disabled={isChatGenerating || !wsConnected || !chatInput.trim()}><Send size={17} aria-hidden="true" /></Button>
+          </form>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-text-muted">
+            <span role="status">{isChatGenerating ? 'Preparing an answer…' : wsConnected ? 'Check answers against the contract.' : 'Reconnect to send a question.'}</span>
+            {!wsConnected && <Button variant="outline" size="sm" onClick={() => setWsEpoch((value) => value + 1)}>Reconnect</Button>}
+          </div>
+        </div>
+      </PanelDiv>
+    ),
+  ];
+
   return (
     <div className="min-h-screen workspace-shell">
       <Navbar onLogout={handleLogout} />
@@ -464,7 +628,7 @@ export default function ContractView() {
         <div className="review-layout">
           <section ref={clauseIndex} className="clause-index" aria-labelledby="index-title">
             <div className="ledger-header">
-              <h2 id="index-title" className="text-xl font-semibold tracking-tight">Clause index</h2>
+              <h2 id="index-title" className="section-title">Clause index</h2>
               <p className="supporting-text tnum" role="status">{filteredClauses.length} of {activeClauses.length}</p>
             </div>
             {(selectedClause || compareClauses.length === 2) && <a href="#clause-reading" className="review-jump text-sm">Go to {tab === 'compare' ? 'comparison' : tab === 'document' ? 'document' : 'clause detail'}</a>}
@@ -503,8 +667,8 @@ export default function ContractView() {
                 <EmptyState title="Could not load the review" description={loadError}
                   action={<Button variant="outline" onClick={() => window.location.reload()}>Retry review</Button>} />
               ) : activeClauses.length === 0 ? (
-                <EmptyState title={activeContract?.status === 'processing' ? 'Analysis in progress' : 'No clauses available'}
-                  description={activeContract?.status === 'processing' ? 'Check the contract list for updates.' : activeContract?.status === 'failed' ? 'This analysis failed. Open the contract list for details.' : 'This contract has no clause results.'} />
+                <EmptyState title={activeContract?.status === 'processing' ? 'Reading in progress' : 'No clauses available'}
+                  description={activeContract?.status === 'processing' ? 'Check the contract list for updates.' : activeContract?.status === 'failed' ? 'This reading failed. Open the contract list for details.' : 'This contract has no clause results.'} />
               ) : filteredClauses.length === 0 ? (
                 <EmptyState title="No matching clauses" description="Change the search or clear the filters."
                   action={<Button variant="outline" onClick={() => { setClauseQuery(''); setRiskFilter('all'); setReviewFilter(false); }}>Clear filters</Button>} />
@@ -520,9 +684,9 @@ export default function ContractView() {
                             <span className="sr-only">{compareMode ? (pressed ? 'Remove from comparison: ' : 'Add to comparison: ') : 'Select clause: '}</span>
                             {clause.number || 'Clause'}
                           </span>
-                          <Badge tone={clause.riskLevel} className="justify-self-end">{clause.riskLevel}</Badge>
-                          <span className="clause-row-name">{compareMode && pressed && <Check size={14} aria-hidden="true" />}{clause.title}</span>
-                          {Number.isFinite(clause.riskScore) && <span className="justify-self-end font-mono text-xs text-text-muted tnum">{clause.riskScore}</span>}
+                          <Badge tone={clause.riskLevel} className="justify-self-end">{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)}</Badge>
+                          <span className="clause-row-name">{pressed && <Check size={14} aria-hidden="true" />}{clause.title}</span>
+                          {Number.isFinite(clause.riskScore) && <span className="justify-self-end text-xs text-text-muted tnum">{clause.riskScore}</span>}
                           {clause.review && <span className="clause-outcome"><Check size={12} aria-hidden="true" /> {reviewLabel(clause.review.outcome)}</span>}
                         </button>
                       </li>
@@ -548,153 +712,7 @@ export default function ContractView() {
                   {compareClauses.length === 2 && <button type="button" aria-pressed={tab === 'compare'} onClick={() => setActiveTab('compare')}><GitCompare size={16} aria-hidden="true" /> Comparison</button>}
                 </div>
 
-                {tab === 'analysis' && selectedClause && (
-                  <article key={selectedClause.id} className="review-content finding-content drawer-panel">
-                    <header className="review-reading-title">
-                      <div className="min-w-0">
-                        <h2 className="section-title break-words">{selectedClause.title}</h2>
-                        {selectedClause.number && <p className="clause-number mt-2">{selectedClause.number}</p>}
-                      </div>
-                      <div className="review-score">
-                        <Badge tone={selectedClause.riskLevel}>{selectedClause.riskLevel[0].toUpperCase()}{selectedClause.riskLevel.slice(1)} risk</Badge>
-                        {Number.isFinite(selectedClause.riskScore) && <p className="text-sm text-text-secondary tnum"><strong className="text-xl text-text-primary">{selectedClause.riskScore}</strong> / 100</p>}
-                      </div>
-                    </header>
-                    <div className="finding-layout">
-                      <div className="finding-paper">
-                        <section className="review-reading-section source-section">
-                          <h3>Original clause</h3>
-                          <SourceText clause={selectedClause} />
-                        </section>
-                        {selectedClause.suggestedRedline && (
-                          <section className="review-reading-section">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <h3>Suggested revision</h3>
-                              <Button variant="outline" size="sm" onClick={() => void handleCopy(`redline-${selectedClause.id}`, selectedClause.suggestedRedline!)} aria-label="Copy suggested revision">
-                                {copiedId === `redline-${selectedClause.id}` ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                                <span aria-live="polite">{copiedId === `redline-${selectedClause.id}` ? 'Copied' : 'Copy'}</span>
-                              </Button>
-                            </div>
-                            <p className="reading whitespace-pre-wrap text-text-secondary">{selectedClause.suggestedRedline}</p>
-                          </section>
-                        )}
-                        <Button variant="outline" onClick={() => {
-                          setChatInput(`What should I check in ${selectedClause.number || selectedClause.title}?`);
-                          setActiveTab('chat');
-                        }}><MessageSquare size={16} aria-hidden="true" /> Ask about this clause</Button>
-                      </div>
-                      <aside className="finding-evidence" aria-label="Evidence and decision">
-                        <section className="review-reading-section finding-explanation">
-                          <h3>Risk rationale</h3>
-                          <p className="reading text-text-secondary">{selectedClause.riskExplanation || 'No explanation is available for this finding.'}</p>
-                          <details>
-                            <summary className="text-sm font-semibold">What to check</summary>
-                            <p className="reading mt-2 text-text-secondary">{nextSteps[selectedClause.riskLevel]}</p>
-                          </details>
-                        </section>
-                        <ReviewDecision review={selectedClause.review} busy={saveBusy} save={(decision) => saveDecision(selectedClause.id, decision)} />
-                      </aside>
-                    </div>
-                    <nav className="finding-navigation" aria-label="Move between clauses">
-                      <Button variant="ghost" size="sm" disabled={selectedIndex === 0} onClick={() => openFinding(activeClauses[selectedIndex - 1])}><ArrowLeft size={16} aria-hidden="true" /> Previous clause</Button>
-                      <Button variant="ghost" size="sm" disabled={selectedIndex === activeClauses.length - 1} onClick={() => openFinding(activeClauses[selectedIndex + 1])}>Next clause</Button>
-                      {nextReview && <Button variant="outline" size="sm" onClick={() => {
-                        setClauseQuery('');
-                        setRiskFilter('all');
-                        openFinding(nextReview);
-                      }}>Next undecided</Button>}
-                    </nav>
-                  </article>
-                )}
-
-                {tab === 'document' && selectedClause && (
-                  <section key={selectedClause.id} className="review-content document-content drawer-panel" aria-labelledby="document-title">
-                    <header className="review-reading-title">
-                      <div>
-                        <h2 id="document-title" className="section-title">Read the document</h2>
-                        <p className="reading mt-2 text-text-secondary">Read the extracted text in section order.</p>
-                      </div>
-                      <a className="action action-outline" href={`#document-${selectedClause.id}`}>Jump to selected clause</a>
-                    </header>
-                    <ol className="document-sections">
-                      {activeClauses.map((clause) => (
-                        <li key={clause.id} id={`document-${clause.id}`} tabIndex={-1} data-selected={clause.id === selectedClause.id}>
-                          <h3 className="text-xl font-semibold">{clause.title}</h3>
-                          {clause.number && <p className="clause-number">{clause.number}</p>}
-                          <p className="reading ruled whitespace-pre-wrap">{clause.text}</p>
-                          <Button size="sm" variant="outline" aria-label={`Open finding for ${clause.number || 'clause'} ${clause.title}`} onClick={() => openFinding(clause)}>Open finding</Button>
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
-                )}
-
-                {tab === 'compare' && compareClauses.length === 2 && (
-                  <div key={compareIds.join('-')} className="review-content drawer-panel">
-                    <header className="review-reading-title">
-                      <div>
-                        <h2 className="section-title">Compare clauses</h2>
-                        <p className="reading mt-2 text-text-secondary">{compareSummary}</p>
-                      </div>
-                      <Button variant="outline" size="sm" onClick={exitCompareMode}>Clear comparison</Button>
-                    </header>
-                    <div className="comparison-grid">
-                      {compareClauses.map((clause) => (
-                        <article key={clause.id} className="comparison-column">
-                          <header className="grid gap-2">
-                            <h3 className="text-xl font-semibold tracking-tight">{clause.title}</h3>
-                            {clause.number && <p className="clause-number">{clause.number}</p>}
-                            <Badge tone={clause.riskLevel}>{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)} risk{Number.isFinite(clause.riskScore) ? ` (${clause.riskScore} / 100)` : ''}</Badge>
-                          </header>
-                          <SourceText clause={clause} />
-                          <section className="review-reading-section"><h4>Risk rationale</h4><p className="reading text-text-secondary">{clause.riskExplanation || 'No explanation is available.'}</p></section>
-                          {clause.suggestedRedline && <section className="review-reading-section"><h4>Suggested revision</h4><p className="reading text-text-secondary">{clause.suggestedRedline}</p></section>}
-                          <section className="review-reading-section"><h4>Next step</h4><p className="reading text-text-secondary">{nextSteps[clause.riskLevel]}</p></section>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {tab === 'chat' && selectedClause && (
-                  <div key={selectedClause.id} className="review-content drawer-panel">
-                    <header className="review-reading-title">
-                      <div>
-                        <h2 className="section-title">Contract chat</h2>
-                        <p className="reading mt-2 text-text-secondary">Selected clause: {selectedClause.number ? `${selectedClause.number}, ` : ''}{selectedClause.title}</p>
-                      </div>
-                      <Badge tone={wsConnected ? 'success' : 'warning'}>{wsConnected ? 'Connected' : 'Offline'}</Badge>
-                    </header>
-                    <div ref={chatLogRef} className="chat-transcript" role="log" aria-label="Contract chat" tabIndex={0}>
-                      {chatMessages.length === 0 && (
-                        <p className="margin-note reading text-text-secondary">Ask about obligations, deadlines or specific wording.</p>
-                      )}
-                      {chatMessages.filter((message) => message.message).map((message) => (
-                        <article key={message.id} className="chat-message" data-sender={message.sender}>
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="supporting-text">{message.sender === 'user' ? 'You' : message.message.startsWith(INCOMPLETE_ANSWER) ? 'Incomplete response' : 'AuditMind'}</p>
-                            <button type="button" className="icon-control" aria-label="Copy message" onClick={() => void handleCopy(message.id, message.message)}>
-                              {copiedId === message.id ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                            </button>
-                          </div>
-                          <p className="reading whitespace-pre-wrap text-text-secondary">{message.message}</p>
-                        </article>
-                      ))}
-                    </div>
-                    <div>
-                      <form className="flex gap-2" onSubmit={handleSendChat}>
-                        <input className="field min-w-0 flex-1" type="text" aria-label="Ask a question about this contract"
-                          placeholder="Ask a question about the contract" value={chatInput} onChange={(event) => setChatInput(event.target.value)}
-                          readOnly={isChatGenerating} />
-                        <Button type="submit" size="icon" aria-label="Send message" disabled={isChatGenerating || !wsConnected || !chatInput.trim()}><Send size={17} aria-hidden="true" /></Button>
-                      </form>
-                      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-text-muted">
-                        <span role="status">{isChatGenerating ? 'Preparing an answer…' : wsConnected ? 'Check answers against the contract.' : 'Reconnect to send a question.'}</span>
-                        {!wsConnected && <Button variant="outline" size="sm" onClick={() => setWsEpoch((value) => value + 1)}>Reconnect</Button>}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {reduceMotion ? <>{panels}</> : <AnimatePresence mode="wait">{panels}</AnimatePresence>}
               </>
             ) : (
               <EmptyState title={clausesLoading ? 'Opening the review' : activeClauses.length ? 'Select a clause' : 'No finding to display'}

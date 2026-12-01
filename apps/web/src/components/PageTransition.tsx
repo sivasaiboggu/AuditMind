@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { routeVariants } from '../lib/motion';
 
 export function PageTransition({ children }: { children: ReactNode }) {
+  const reduceMotion = useReducedMotion();
   const routeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -12,5 +15,6 @@ export function PageTransition({ children }: { children: ReactNode }) {
     window.scrollTo(0, 0);
   }, []);
 
-  return <div ref={routeRef} tabIndex={-1} className="route-fade">{children}</div>;
+  if (reduceMotion) return <div ref={routeRef} tabIndex={-1}>{children}</div>;
+  return <motion.div ref={routeRef} tabIndex={-1} variants={routeVariants} initial="hidden" animate="visible">{children}</motion.div>;
 }
