@@ -33,7 +33,7 @@ function SourceText({ clause }: { clause: Clause }) {
   const terms = clause.matchedTerms ?? [];
   return (
     <>
-      <blockquote className="margin-note reading whitespace-pre-wrap text-text-secondary">
+      <blockquote className="margin-note reading ruled whitespace-pre-wrap text-text-secondary">
         {splitByMatchedTerms(clause.text, terms).map((segment, index) => segment.matched
           ? <strong key={index} className="evidence-mark">{segment.text}</strong>
           : segment.text)}
@@ -445,7 +445,7 @@ export default function ContractView() {
                 <ReviewProgress decided={decisionsRecorded} total={activeClauses.length} />
                 <ul className="flex flex-wrap gap-2" aria-label="Clause counts by risk level">
                   {riskLevels.filter((level) => riskCounts[level] > 0).map((level) => (
-                    <li key={level}><Badge tone={level} className="capitalize">{riskCounts[level]} {level}</Badge></li>
+                    <li key={level}><Badge tone={level}>{riskCounts[level]} {level}</Badge></li>
                   ))}
                 </ul>
               </div>
@@ -516,11 +516,11 @@ export default function ContractView() {
                       <li key={clause.id}>
                         <button type="button" data-clause={clause.id} aria-pressed={pressed}
                           className="clause-row" onClick={() => compareMode ? toggleCompare(clause) : openFinding(clause, false)}>
-                          <span className="supporting-text">
+                          <span className="clause-number">
                             <span className="sr-only">{compareMode ? (pressed ? 'Remove from comparison: ' : 'Add to comparison: ') : 'Select clause: '}</span>
                             {clause.number || 'Clause'}
                           </span>
-                          <Badge tone={clause.riskLevel} className="justify-self-end capitalize">{clause.riskLevel}</Badge>
+                          <Badge tone={clause.riskLevel} className="justify-self-end">{clause.riskLevel}</Badge>
                           <span className="clause-row-name">{compareMode && pressed && <Check size={14} aria-hidden="true" />}{clause.title}</span>
                           {Number.isFinite(clause.riskScore) && <span className="justify-self-end font-mono text-xs text-text-muted tnum">{clause.riskScore}</span>}
                           {clause.review && <span className="clause-outcome"><Check size={12} aria-hidden="true" /> {reviewLabel(clause.review.outcome)}</span>}
@@ -549,11 +549,11 @@ export default function ContractView() {
                 </div>
 
                 {tab === 'analysis' && selectedClause && (
-                  <article key={selectedClause.id} className="review-content finding-content">
+                  <article key={selectedClause.id} className="review-content finding-content drawer-panel">
                     <header className="review-reading-title">
                       <div className="min-w-0">
                         <h2 className="section-title break-words">{selectedClause.title}</h2>
-                        {selectedClause.number && <p className="supporting-text mt-2">{selectedClause.number}</p>}
+                        {selectedClause.number && <p className="clause-number mt-2">{selectedClause.number}</p>}
                       </div>
                       <div className="review-score">
                         <Badge tone={selectedClause.riskLevel}>{selectedClause.riskLevel[0].toUpperCase()}{selectedClause.riskLevel.slice(1)} risk</Badge>
@@ -608,7 +608,7 @@ export default function ContractView() {
                 )}
 
                 {tab === 'document' && selectedClause && (
-                  <section className="review-content document-content" aria-labelledby="document-title">
+                  <section key={selectedClause.id} className="review-content document-content drawer-panel" aria-labelledby="document-title">
                     <header className="review-reading-title">
                       <div>
                         <h2 id="document-title" className="section-title">Read the document</h2>
@@ -620,8 +620,8 @@ export default function ContractView() {
                       {activeClauses.map((clause) => (
                         <li key={clause.id} id={`document-${clause.id}`} tabIndex={-1} data-selected={clause.id === selectedClause.id}>
                           <h3 className="text-xl font-semibold">{clause.title}</h3>
-                          {clause.number && <p className="supporting-text">{clause.number}</p>}
-                          <p className="reading whitespace-pre-wrap">{clause.text}</p>
+                          {clause.number && <p className="clause-number">{clause.number}</p>}
+                          <p className="reading ruled whitespace-pre-wrap">{clause.text}</p>
                           <Button size="sm" variant="outline" aria-label={`Open finding for ${clause.number || 'clause'} ${clause.title}`} onClick={() => openFinding(clause)}>Open finding</Button>
                         </li>
                       ))}
@@ -630,7 +630,7 @@ export default function ContractView() {
                 )}
 
                 {tab === 'compare' && compareClauses.length === 2 && (
-                  <div className="review-content">
+                  <div key={compareIds.join('-')} className="review-content drawer-panel">
                     <header className="review-reading-title">
                       <div>
                         <h2 className="section-title">Compare clauses</h2>
@@ -643,7 +643,7 @@ export default function ContractView() {
                         <article key={clause.id} className="comparison-column">
                           <header className="grid gap-2">
                             <h3 className="text-xl font-semibold tracking-tight">{clause.title}</h3>
-                            {clause.number && <p className="supporting-text">{clause.number}</p>}
+                            {clause.number && <p className="clause-number">{clause.number}</p>}
                             <Badge tone={clause.riskLevel}>{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)} risk{Number.isFinite(clause.riskScore) ? ` (${clause.riskScore} / 100)` : ''}</Badge>
                           </header>
                           <SourceText clause={clause} />
@@ -657,7 +657,7 @@ export default function ContractView() {
                 )}
 
                 {tab === 'chat' && selectedClause && (
-                  <div className="review-content">
+                  <div key={selectedClause.id} className="review-content drawer-panel">
                     <header className="review-reading-title">
                       <div>
                         <h2 className="section-title">Contract chat</h2>

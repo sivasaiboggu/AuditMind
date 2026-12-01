@@ -18,5 +18,5 @@ const tones: Record<BadgeTone, string> = {
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> { tone?: BadgeTone }
 
 export function Badge({ tone = 'neutral', className, ...props }: BadgeProps) {
-  return <span className={cn('inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold', tones[tone], className)} {...props} />;
+  return <span className={cn('stamp inline-flex items-center gap-2 whitespace-nowrap', tones[tone], className)} {...props} />;
 }

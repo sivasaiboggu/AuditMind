@@ -13,7 +13,7 @@ export function ToastViewport({ toasts, onDismiss }: { toasts: Toast[]; onDismis
       {toasts.map((toast) => {
         const { Icon, tone } = appearances[toast.type];
         return (
-          <div key={toast.id} className="sheet pointer-events-auto flex items-center gap-3 p-3 shadow-floating">
+          <div key={toast.id} className="toast-item sheet pointer-events-auto flex items-center gap-3 p-3 shadow-floating">
             <Icon className={`size-5 shrink-0 ${tone}`} aria-hidden="true" />
             <p className="min-w-0 flex-1 text-sm">{toast.message}</p>
             <button type="button" onClick={() => onDismiss(toast.id)} aria-label="Dismiss notification" className="icon-control">

@@ -62,7 +62,7 @@ export default function Landing() {
             <div className="sample-tabs" role="group" aria-label="Sample findings">
               {samples.map(({ title, section }, index) => (
                 <button key={title} type="button" aria-pressed={sampleIndex === index} onClick={() => setSampleIndex(index)}>
-                  <span className="supporting-text">{section}</span>
+                  <span className="clause-number">{section}</span>
                   <span>{title}</span>
                 </button>
               ))}
@@ -71,14 +71,14 @@ export default function Landing() {
           <div className="sample-reading" key={sample.section}>
             <div className="sample-paper">
               <h3 className="section-title">{sample.title}</h3>
-              <blockquote className="reading">
+              <blockquote className="reading ruled">
                 {splitByMatchedTerms(sample.text, [...sample.terms]).map((segment, index) =>
                   segment.matched ? <strong key={index} className="evidence-mark">{segment.text}</strong> : segment.text,
                 )}
               </blockquote>
             </div>
             <div className="sample-evidence">
-              <Badge tone={sample.risk} className="capitalize">{sample.risk} risk</Badge>
+              <Badge tone={sample.risk}>{sample.risk} risk</Badge>
               <h3>Why it was flagged</h3>
               <p className="reading text-text-secondary">{sample.explanation}</p>
             </div>

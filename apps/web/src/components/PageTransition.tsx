@@ -12,5 +12,5 @@ export function PageTransition({ children }: { children: ReactNode }) {
     window.scrollTo(0, 0);
   }, []);
 
-  return <div ref={routeRef} tabIndex={-1}>{children}</div>;
+  return <div ref={routeRef} tabIndex={-1} className="route-fade">{children}</div>;
 }
