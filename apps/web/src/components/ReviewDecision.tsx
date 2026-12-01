@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
 import { REVIEW_OUTCOMES } from '@auditmind/shared-types';
 import type { ClauseReview, ReviewOutcome } from '@auditmind/shared-types';
-import { reviewLabels } from '../lib/review';
+import { reviewLabel, reviewLabels } from '../lib/review';
 import { Button } from './ui';
 
 interface Props {
@@ -55,7 +55,7 @@ export function ReviewDecision({ review, busy, save }: Props) {
     <section className="decision-panel" aria-labelledby="decision-title">
       <div className="decision-header">
         <h3 id="decision-title">Review decision</h3>
-        {review && <span className="decision-saved"><Check size={14} aria-hidden="true" /> {reviewLabels[review.outcome]}</span>}
+        {review && <span className="decision-saved"><Check size={14} aria-hidden="true" /> {reviewLabel(review.outcome)}</span>}
       </div>
       <form className="grid gap-3" onSubmit={submit}>
         <div className="grid gap-1">

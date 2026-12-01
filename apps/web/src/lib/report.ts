@@ -1,6 +1,6 @@
 import type { Clause, Contract, RiskLevel } from '@auditmind/shared-types';
 import { boundedRiskScore } from './dashboard';
-import { reviewLabels } from './review';
+import { reviewLabel } from './review';
 
 const RISK_ORDER: RiskLevel[] = ['critical', 'high', 'medium', 'low'];
 
@@ -87,7 +87,7 @@ export function buildReportMarkdown(
         lines.push(`Suggested revision: ${clause.suggestedRedline}`, '');
       }
       if (clause.review) {
-        lines.push(`Review decision: ${reviewLabels[clause.review.outcome]}`, '');
+        lines.push(`Review decision: ${reviewLabel(clause.review.outcome)}`, '');
         if (clause.review.note) {
           lines.push('Reviewer note', '', ...clause.review.note.split(/\r?\n/).map((line) => `> ${line}`), '');
         }

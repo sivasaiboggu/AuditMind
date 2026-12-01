@@ -6,6 +6,16 @@ export const reviewLabels: Record<ReviewOutcome, string> = {
   escalate: 'Escalate',
 };
 
+/** Label for a stored review decision. Rows arrive from the API, so an
+ * outcome outside the current three (for example, one saved by a newer
+ * deployment) must render as the stored word itself, never as
+ * "undefined" in the clause list or a downloaded report. */
+export function reviewLabel(outcome: string): string {
+  return Object.prototype.hasOwnProperty.call(reviewLabels, outcome)
+    ? reviewLabels[outcome as ReviewOutcome]
+    : outcome;
+}
+
 export function findReviewClause(clauses: Clause[], id: string | null) {
   return clauses.find((clause) => clause.id === id) ?? clauses[0];
 }

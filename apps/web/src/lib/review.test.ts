@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Clause, Contract } from '@auditmind/shared-types';
-import { nextUndecided, readClausePages, reviewQueueState } from './review';
+import { nextUndecided, readClausePages, reviewLabel, reviewQueueState } from './review';
 
 function clause(id: string, reviewed = false): Clause {
   return {
@@ -50,4 +50,16 @@ test('queue state distinguishes analysis status from review progress, including 
   assert.equal(reviewQueueState({ ...contract, reviewProgress: { total: 3, decided: 3 } }), 'reviewed');
   assert.equal(reviewQueueState({ ...contract, reviewProgress: { total: 0, decided: 0 } }), 'to-review');
   assert.equal(reviewQueueState({ ...contract, status: 'failed' }), 'analysis');
+});
+
+test('reviewLabel labels the known outcomes and passes through an unexpected stored outcome', () => {
+  assert.equal(reviewLabel('accepted'), 'Accept as written');
+  assert.equal(reviewLabel('revise'), 'Request revision');
+  assert.equal(reviewLabel('escalate'), 'Escalate');
+  // Rows arrive from the API: an outcome saved by a newer deployment must
+  // render as the stored word, never as "undefined". Prototype keys such
+  // as "toString" are words too, not inherited functions.
+  assert.equal(reviewLabel('waived'), 'waived');
+  assert.equal(reviewLabel('toString'), 'toString');
+  assert.equal(reviewLabel('__proto__'), '__proto__');
 });

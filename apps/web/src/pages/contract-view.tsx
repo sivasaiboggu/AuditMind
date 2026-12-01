@@ -2,7 +2,7 @@ import { authenticatedFetch, sendAuthenticated } from '../lib/api';
 import { buildReportMarkdown, countByRisk, reportFileName } from '../lib/report';
 import { splitByMatchedTerms, formatMatchedTerms } from '../lib/evidence';
 import { workspaceGuard } from '../lib/workspace-guard';
-import { findReviewClause, nextUndecided, readClausePages, reviewLabels } from '../lib/review';
+import { findReviewClause, nextUndecided, readClausePages, reviewLabel } from '../lib/review';
 import { chatHistory, interruptChat, INCOMPLETE_ANSWER } from '../lib/chat-stream';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -523,7 +523,7 @@ export default function ContractView() {
                           <Badge tone={clause.riskLevel} className="justify-self-end capitalize">{clause.riskLevel}</Badge>
                           <span className="clause-row-name">{compareMode && pressed && <Check size={14} aria-hidden="true" />}{clause.title}</span>
                           {Number.isFinite(clause.riskScore) && <span className="justify-self-end font-mono text-xs text-text-muted tnum">{clause.riskScore}</span>}
-                          {clause.review && <span className="clause-outcome"><Check size={12} aria-hidden="true" /> {reviewLabels[clause.review.outcome]}</span>}
+                          {clause.review && <span className="clause-outcome"><Check size={12} aria-hidden="true" /> {reviewLabel(clause.review.outcome)}</span>}
                         </button>
                       </li>
                     );
