@@ -20,7 +20,7 @@ import type { Variants } from 'framer-motion';
  * MotionConfig reducedMotion="user" in App.tsx stays as the safety net
  * for any other motion component.
  */
-export const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
+export const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const drawerVariants: Variants = {
   hidden: { opacity: 0, x: 10 },

@@ -250,7 +250,7 @@ export default function UploadPage() {
                   ) : (
                     <>
                       <FileUp size={28} strokeWidth={1.5} className="text-text-muted" aria-hidden="true" />
-                      <p className="text-xl font-semibold tracking-tight">Drop a file here</p>
+                      <p className="text-xl font-semibold">Drop a file here</p>
                       <p className="text-sm text-text-secondary">PDF, DOCX or TXT</p>
                       <input ref={fileInput} type="file" accept={ACCEPTED_EXTENSIONS.join(',')} onChange={handleFileChange} hidden />
                       <Button className="mt-2" onClick={() => fileInput.current?.click()}>Choose a file</Button>

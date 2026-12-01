@@ -42,16 +42,18 @@ export default function Landing() {
     <>
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
-        <section className="frame landing-masthead">
-          <h1 className="display-lg">Read the contract.<br />Decide what changes.</h1>
-          <div className="landing-intro">
-            <p className="lede">AuditMind reads a contract, points to the parts that need a second look, and keeps your decisions with the agreement.</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link to="/login" className="action action-primary">Start a review</Link>
-              <a href="#how-it-works" className="action action-ghost">How it works</a>
+        <div className="landing-ground">
+          <section className="frame landing-masthead">
+            <h1 className="display-lg">Read the contract.<br />Decide what <span className="script-accent">changes.</span></h1>
+            <div className="landing-intro">
+              <p className="lede">AuditMind reads a contract, points to the parts that need a second look, and keeps your decisions with the agreement.</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to="/login" className="action action-primary">Start a review</Link>
+                <a href="#how-it-works" className="action action-ghost">How it works</a>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <section className="frame landing-demo" aria-labelledby="sample-title">
           <div className="sample-file">

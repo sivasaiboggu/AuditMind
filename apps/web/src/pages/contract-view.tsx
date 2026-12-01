@@ -687,7 +687,7 @@ export default function ContractView() {
                           <Badge tone={clause.riskLevel} className="justify-self-end">{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)}</Badge>
                           <span className="clause-row-name">{pressed && <Check size={14} aria-hidden="true" />}{clause.title}</span>
                           {Number.isFinite(clause.riskScore) && <span className="justify-self-end text-xs text-text-muted tnum">{clause.riskScore}</span>}
-                          {clause.review && <span className="clause-outcome"><Check size={12} aria-hidden="true" /> {reviewLabel(clause.review.outcome)}</span>}
+                          {clause.review && <span className="clause-outcome"><Check size={14} aria-hidden="true" /> {reviewLabel(clause.review.outcome)}</span>}
                         </button>
                       </li>
                     );

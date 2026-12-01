@@ -28,6 +28,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+# Wave 5 redesign screenshots stay local only, never pushed
+docs/redesign/wave5/screenshots/
+
 *.tsbuildinfo
 dist/
 .npmrc.local

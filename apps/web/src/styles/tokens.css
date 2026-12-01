@@ -56,7 +56,8 @@
   --radius-control: 8px;
   --radius-surface: 12px;
   --font-text: 'Libre Franklin Variable', 'Libre Franklin', system-ui, sans-serif;
-  --font-display: var(--font-text);
+  --font-display: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  --font-script: 'Caveat Variable', 'Caveat', cursive;
   --font-document: var(--font-text);
   --type-small: .875rem;
   --type-page: clamp(2.375rem, 5vw, 3.5rem);
@@ -66,7 +67,7 @@
   --target: 44px;
   --motion-fast: 140ms;
   --motion-drawer: 220ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (pointer: fine) {
   :root { --target: 40px; }
