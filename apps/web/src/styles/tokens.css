@@ -1,14 +1,22 @@
+/* Hallmark · Counsel’s ledger · Cool slate and cobalt. */
+/* Critique: Lead with contracts and align each score with its source. */
 /* The foundation values are mirrored in tokens.json. */
 :root {
   color-scheme: light;
-  --neutral-1: #ffffff;
+  --dark-bg-desk: #1d2a3d;
+  --dark-accent: #aec4ff;
+  --dark-risk-critical: #ffa8a7;
+  --dark-risk-high: #ffc19a;
+  --dark-risk-medium: #e4ca8c;
+  --dark-risk-low: #afd4b8;
+  --neutral-1: #fcfdff;
   --neutral-2: #f5f6f8;
-  --neutral-3: #edf0f4;
+  --neutral-3: #eff2f5;
   --neutral-4: #e5e9ef;
-  --neutral-5: #d4dae3;
+  --neutral-5: #cbd4de;
   --neutral-6: #aab4c2;
   --neutral-7: #748092;
-  --neutral-8: #546173;
+  --neutral-8: #46576a;
   --neutral-9: #425064;
   --neutral-10: #303d50;
   --neutral-11: #253246;
@@ -45,10 +53,10 @@
   --shadow-1: inset 0 0 0 1px color-mix(in srgb, var(--overlay) 4%, transparent);
   --shadow-2: 0 1px 2px color-mix(in srgb, var(--overlay) 12%, transparent), 0 8px 20px color-mix(in srgb, var(--overlay) 8%, transparent);
   --shadow-3: 0 2px 4px color-mix(in srgb, var(--overlay) 14%, transparent), 0 18px 36px color-mix(in srgb, var(--overlay) 18%, transparent);
-  --radius-control: 4px;
-  --radius-surface: 8px;
+  --radius-control: 8px;
+  --radius-surface: 16px;
   --font-text: system-ui, sans-serif;
-  --font-display: var(--font-text);
+  --font-display: var(--font-document);
   --font-document: 'Source Serif 4 Variable', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --type-small: .875rem;
@@ -68,16 +76,16 @@
   --bg-base: var(--neutral-12);
   --bg-panel: var(--neutral-11);
   --bg-hover: var(--neutral-10);
-  --bg-desk: #1d2a3d;
+  --bg-desk: var(--dark-bg-desk);
   --rule: var(--neutral-9);
   --control: var(--neutral-6);
   --text-primary: var(--neutral-2);
   --text-secondary: var(--neutral-5);
   --text-muted: var(--neutral-6);
-  --accent: #aec4ff;
+  --accent: var(--dark-accent);
   --on-accent: var(--neutral-12);
-  --risk-critical: #ffa8a7;
-  --risk-high: #ffc19a;
-  --risk-medium: #e4ca8c;
-  --risk-low: #afd4b8;
+  --risk-critical: var(--dark-risk-critical);
+  --risk-high: var(--dark-risk-high);
+  --risk-medium: var(--dark-risk-medium);
+  --risk-low: var(--dark-risk-low);
 }

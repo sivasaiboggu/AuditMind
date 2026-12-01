@@ -108,8 +108,9 @@ const site = createServer(async (req, res) => {
     if (!absolute.startsWith(dist + path.sep) && absolute !== dist) { res.writeHead(403).end(); return; }
     const match = await stat(absolute).catch(() => null);
     const file = match?.isFile() ? absolute : path.join(dist, 'index.html');
+    const body = await readFile(file);
     res.writeHead(200, { 'content-type': files.get(path.extname(file)) ?? 'application/octet-stream' });
-    res.end(await readFile(file));
+    res.end(body);
   } catch { res.writeHead(500).end(); }
 });
 
@@ -129,7 +130,7 @@ let auditedStates = 0;
 async function open({ authed = false, width = 1440, theme = 'light' } = {}) {
   const context = await browser.newContext({
     viewport: { width, height: width < 600 ? 844 : 960 },
-    colorScheme: theme, reducedMotion: 'reduce', locale: 'en-US', timezoneId: 'UTC',
+    hasTouch: width < 600, colorScheme: theme, reducedMotion: 'reduce', locale: 'en-US', timezoneId: 'UTC',
   });
   const page = await context.newPage();
   await page.clock.setFixedTime(clock);
@@ -230,11 +231,11 @@ async function workspaceScreens(options = {}) {
     await page.getByRole('searchbox', { name: 'Search contracts by name' }).fill('Gamma');
     await page.getByRole('link', { name: /vendor agreement/i }).waitFor();
     await page.getByRole('link', { name: /mutual nda/i }).waitFor({ state: 'hidden' });
-    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
     await page.getByLabel('Filter by risk level').selectOption('high');
     await page.getByRole('link', { name: /mutual nda/i }).waitFor();
     await page.getByRole('link', { name: /vendor agreement/i }).waitFor({ state: 'hidden' });
-    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
     await page.getByLabel('Sort contracts').selectOption('risk-desc');
     await page.getByRole('button', { name: /Delete Lease/ }).click();
     await page.getByRole('group', { name: /Confirm deletion/ }).getByRole('button', { name: 'Cancel' }).click();
@@ -264,7 +265,15 @@ async function workspaceScreens(options = {}) {
     assert.ok((await download).suggestedFilename().endsWith('.md'));
   }
   if (!baseline && !options.width && !options.theme) await verifyDecisions(page, section);
-  if (options.width && phase !== 'verify') { await page.context().close(); return; }
+  if (!baseline) {
+    await page.getByRole('button', { name: 'Document', exact: true }).click();
+    await page.getByRole('heading', { name: 'Read the document' }).waitFor();
+    await shot(page, `document${suffix}`);
+    await page.getByRole('button', { name: 'Finding', exact: true }).click();
+  } else if (options.width) {
+    await page.context().close();
+    return;
+  }
 
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
   await page.getByRole('button', { name: /Add.*Indemnification/i }).click();
@@ -298,7 +307,6 @@ async function verifyDecisions(page, section) {
   const finding = page.getByRole('heading', { name: 'Limitation of Liability', exact: true });
   await page.getByRole('button', { name: 'Document', exact: true }).click();
   await page.getByRole('heading', { name: 'Read the document' }).waitFor();
-  await shot(page, 'document');
   await page.getByRole('link', { name: 'Jump to selected clause' }).click();
   await page.getByRole('button', { name: /Open finding for Section 5/ }).click();
   await finding.waitFor();
@@ -349,6 +357,54 @@ async function verifyDecisions(page, section) {
   assert.equal(await page.getByLabel('Decision', { exact: true }).inputValue(), '');
 }
 
+async function workspaceStates() {
+  const page = await open({ authed: true, width: 390 });
+  const contractsUrl = '**/contracts';
+  let listResponse = 'loading';
+  let releaseList;
+  const waitForList = new Promise((resolve) => { releaseList = resolve; });
+  await page.route(contractsUrl, async (request) => {
+    if (listResponse === 'loading') await waitForList;
+    if (listResponse === 'error') return request.fulfill({ status: 503, json: {} });
+    if (listResponse === 'empty') return request.fulfill({ json: [] });
+    return request.continue();
+  });
+  await route(page, '/dashboard');
+  await page.getByText('Loading contracts…').waitFor();
+  await shot(page, 'dashboard-loading');
+  listResponse = 'error';
+  releaseList();
+  await page.getByText('Contracts are unavailable').waitFor();
+  await shot(page, 'dashboard-error');
+  listResponse = 'empty';
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await page.getByText('No contracts yet').waitFor();
+  await shot(page, 'dashboard-empty');
+
+  listResponse = 'ready';
+  let clausesResponse = 'loading';
+  let releaseClauses;
+  const waitForClauses = new Promise((resolve) => { releaseClauses = resolve; });
+  await page.route('**/clauses?*', async (request) => {
+    if (clausesResponse === 'loading') await waitForClauses;
+    if (clausesResponse === 'error') return request.fulfill({ status: 503, json: {} });
+    if (clausesResponse === 'empty') return request.fulfill({ json: [] });
+    return request.continue();
+  });
+  await route(page, contractPath);
+  await page.getByText('Loading clauses…').waitFor();
+  await shot(page, 'review-loading');
+  clausesResponse = 'error';
+  releaseClauses();
+  await page.getByText('Could not load the review').waitFor();
+  await shot(page, 'review-error');
+  clausesResponse = 'empty';
+  await page.getByRole('button', { name: 'Retry review' }).click();
+  await page.getByText('No clauses available').waitFor();
+  await shot(page, 'review-empty');
+  await page.context().close();
+}
+
 async function darkScreens() {
   const page = await open({ authed: true, theme: 'dark' });
   await route(page, contractPath);
@@ -370,7 +426,11 @@ try {
   await workspaceScreens();
   await publicScreens({ width: 390 });
   await workspaceScreens({ width: 390 });
+  if (!baseline && phase !== 'verify') {
+    for (const width of [375, 768, 1024]) await workspaceScreens({ width });
+  }
   await darkScreens();
+  if (!baseline) await workspaceStates();
   if (phase === 'verify') {
     await publicScreens({ theme: 'dark' });
     await workspaceScreens({ theme: 'dark' });

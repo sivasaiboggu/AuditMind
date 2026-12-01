@@ -222,9 +222,9 @@ export default function Dashboard() {
   const demo = !supabase;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen workspace-shell">
       <Navbar onLogout={handleLogout} showUpload={false} />
-      <main id="main-content" tabIndex={-1} className="frame wide-frame page-stack desk-home">
+      <main id="main-content" tabIndex={-1} className="frame workspace-width page-stack desk-home">
         <header className="workspace-title desk-masthead">
           <div>
             <h1 className="page-title">Contracts</h1>
@@ -241,22 +241,13 @@ export default function Dashboard() {
         )}
 
         {loadStatus === 'error' && contracts.length > 0 && (
-          <p className="margin-note reading text-text-secondary" role="alert">Could not refresh the contract list. The previous results are still shown.</p>
-        )}
-
-        {hasLoaded && contracts.length > 0 && (
-          <dl className="ledger-metrics" aria-label="Workspace totals">
-            <div className="metric-lead"><dt>Contracts</dt><dd>{number.format(contracts.length)}</dd><dd className="metric-meta">{number.format(completedContracts.length)} analyzed</dd></div>
-            <div><dt>High or critical</dt><dd>{number.format(highRiskContracts)}</dd><dd className="metric-meta">Of {number.format(completedContracts.length)} analyzed</dd></div>
-            <div><dt>In analysis</dt><dd>{number.format(contracts.filter((c) => c.status === 'processing').length)}</dd></div>
-            <div><dt>Average score</dt><dd className={avgRiskScore === null ? 'metric-unavailable' : undefined}>{avgRiskScore === null ? 'Unavailable' : number.format(avgRiskScore)}</dd>{avgRiskScore !== null && <dd className="metric-meta">Out of 100</dd>}</div>
-          </dl>
+          <p className="margin-note reading text-text-secondary" role="alert">Could not refresh contracts. Check your connection and select Refresh.</p>
         )}
 
         <div className="ledger-layout">
           <section className="sheet ledger" aria-labelledby="register-title">
             <div className="ledger-header">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div className="ledger-heading">
                 <h2 id="register-title" className="text-xl font-semibold tracking-tight">Review queue</h2>
                 {hasLoaded && !demo && <p className="supporting-text tnum" role="status">{number.format(filteredContracts.length)}{filtersActive ? ` of ${number.format(contracts.length)}` : ''} contracts</p>}
               </div>
@@ -291,7 +282,7 @@ export default function Dashboard() {
                   <select value={sortBy} onChange={(e) => updateFilters({ sort: e.target.value === 'date-desc' ? '' : e.target.value })} aria-label="Sort contracts" className="field">
                     {sortOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
-                  {filtersActive && <Button variant="ghost" size="sm" onClick={clearFilters}><X size={14} aria-hidden="true" /> Clear</Button>}
+                  {filtersActive && <Button variant="ghost" size="sm" onClick={clearFilters}><X size={14} aria-hidden="true" /> Clear filters</Button>}
                 </div>
               </div>
             )}
@@ -308,10 +299,11 @@ export default function Dashboard() {
             ) : contracts.length === 0 ? (
               loadStatus === 'error' ? (
                 <EmptyState title="Contracts are unavailable" description="Check your connection and try again."
-                  action={<Button variant="outline" onClick={handleRefresh}>Try again</Button>} />
+                  action={<Button variant="outline" onClick={handleRefresh}>Refresh</Button>} />
               ) : (
                 <EmptyState icon={<FileText size={20} />} title="No contracts yet"
-                  description="Upload an agreement to start your first review." />
+                  description="Upload an agreement to start your first review."
+                  action={<Link className="action action-outline" to="/upload">Upload contract</Link>} />
               )
             ) : filteredContracts.length === 0 ? (
               <EmptyState icon={<Search size={20} />} title="No matching contracts"
@@ -327,26 +319,29 @@ export default function Dashboard() {
                   const risk = riskBucket(contract.overallRiskScore);
                   return (
                     <li className="ledger-row" key={contract.id}>
-                      <div className="min-w-0">
-                        {completed ? (
-                          <Link to={`/contract/${contract.id}`} className="ledger-name" onClick={(event) => {
-                            if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
-                              event.preventDefault();
-                              handleSelectContract(contract);
-                            }
-                          }}>
-                            {contract.name}
-                          </Link>
-                        ) : <p className="ledger-name">{contract.name}</p>}
-                        <p className="mt-1 break-words text-sm text-text-muted" title={contract.id}>
-                          <time dateTime={contract.createdAt}>{Number.isFinite(Date.parse(contract.createdAt)) ? dateFormat.format(new Date(contract.createdAt)) : 'Date unavailable'}</time>
-                          <span className="ml-2 font-mono text-xs">{contract.id.slice(0, 8)}</span>
-                        </p>
-                        {notice && <p className="mt-2 text-sm text-risk-medium">{notice}</p>}
+                      <div className="ledger-file">
+                        <FileText size={18} aria-hidden="true" />
+                        <div className="min-w-0">
+                          {completed ? (
+                            <Link to={`/contract/${contract.id}`} className="ledger-name" onClick={(event) => {
+                              if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+                                event.preventDefault();
+                                handleSelectContract(contract);
+                              }
+                            }}>
+                              {contract.name}
+                            </Link>
+                          ) : <p className="ledger-name">{contract.name}</p>}
+                          <p className="mt-1 break-words text-sm text-text-muted" title={contract.id}>
+                            <time dateTime={contract.createdAt}>{Number.isFinite(Date.parse(contract.createdAt)) ? dateFormat.format(new Date(contract.createdAt)) : 'Date unavailable'}</time>
+                            <span className="ml-2 font-mono text-xs">{contract.id.slice(0, 8)}</span>
+                          </p>
+                          {notice && <p className="mt-2 text-sm text-risk-medium">{notice}</p>}
+                        </div>
                       </div>
                       <div className="ledger-status">
                         {getStatusBadge(contract.status)}
-                        {completed && riskScore !== null && <span className={`tnum text-sm font-semibold capitalize ${riskColors[risk]}`}>{risk} risk ({number.format(riskScore)} / 100)</span>}
+                        {completed && riskScore !== null && <span className={`ledger-score tnum ${riskColors[risk]}`}><strong>{number.format(riskScore)} / 100</strong><span>{risk[0].toUpperCase()}{risk.slice(1)} risk</span></span>}
                         {contract.reviewProgress && <ReviewProgress {...contract.reviewProgress} />}
                       </div>
                       {deleting ? (
@@ -370,6 +365,15 @@ export default function Dashboard() {
 
           {hasLoaded && contracts.length > 0 && (
             <aside className="ledger-aside" aria-label="Risk overview">
+              <section aria-labelledby="totals-title">
+                <h2 id="totals-title" className="text-xl font-semibold">Workspace totals</h2>
+                <dl className="ledger-metrics">
+                  <div><dt>Contracts</dt><dd>{number.format(contracts.length)}</dd><dd className="metric-meta">{number.format(completedContracts.length)} analyzed</dd></div>
+                  <div><dt>High or critical</dt><dd>{number.format(highRiskContracts)}</dd><dd className="metric-meta">Of {number.format(completedContracts.length)} analyzed</dd></div>
+                  <div><dt>In analysis</dt><dd>{number.format(contracts.filter((c) => c.status === 'processing').length)}</dd></div>
+                  <div><dt>Average score</dt><dd className={avgRiskScore === null ? 'metric-unavailable' : undefined}>{avgRiskScore === null ? 'Unavailable' : number.format(avgRiskScore)}</dd>{avgRiskScore !== null && <dd className="metric-meta">Out of 100</dd>}</div>
+                </dl>
+              </section>
               <section aria-labelledby="distribution-title">
                 <h2 id="distribution-title" className="text-xl font-semibold tracking-tight">Risk distribution</h2>
                 <p className="mt-1 text-sm text-text-muted">Analyzed contracts by risk level.</p>
@@ -387,7 +391,7 @@ export default function Dashboard() {
                   })}
                 </dl>
               </section>
-              <section className="border-t border-rule pt-6" aria-labelledby="trend-title">
+              <section aria-labelledby="trend-title">
                 <h2 id="trend-title" className="text-xl font-semibold tracking-tight">Risk over time</h2>
                 <p className="mt-1 text-sm text-text-muted">Average score by upload month.</p>
                 {trendData.some((point) => point.avgRisk !== null) ? (

@@ -10,11 +10,11 @@ export function Navbar({ onLogout, showUpload = true }: { onLogout: () => Promis
 
   return (
     <header className="site-header workspace-header">
-      <div className="frame wide-frame workspace-nav">
+      <div className="frame workspace-width workspace-nav">
         <Brand to="/dashboard" />
         <nav className="workspace-links" aria-label="Workspace">
           <NavLink to="/dashboard">Contracts</NavLink>
-          {showUpload && <NavLink to="/upload">Upload</NavLink>}
+          {showUpload && <NavLink to="/upload">Upload contract</NavLink>}
           {activeContract && <NavLink to={`/contract/${activeContract.id}`}>Review</NavLink>}
         </nav>
         <div className="workspace-account">

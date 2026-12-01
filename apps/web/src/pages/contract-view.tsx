@@ -14,7 +14,7 @@ import { ReviewDecision } from '../components/ReviewDecision';
 import { ReviewProgress } from '../components/ReviewProgress';
 import { Badge, Button, EmptyState, Skeleton } from '../components/ui';
 import { copyToClipboard } from '../lib/utils';
-import { ArrowLeft, ArrowRight, BookOpen, Send, FileText, Copy, Check, Download, Search, GitCompare, MessageSquare } from 'lucide-react';
+import { ArrowLeft, BookOpen, Send, FileText, Copy, Check, Download, Search, GitCompare, MessageSquare } from 'lucide-react';
 import type { Clause, ClauseReview, ChatMessage, ReviewOutcome, RiskLevel } from '@auditmind/shared-types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -280,7 +280,7 @@ export default function ContractView() {
         if (currentOwner()) {
           setActiveClauses([]);
           setClausesLoading(false);
-          setLoadError('Check your connection and retry.');
+          setLoadError('Check your connection and select Retry review.');
         }
       }
     };
@@ -431,9 +431,9 @@ export default function ContractView() {
   const tab = showComparison && compareClauses.length === 2 ? 'compare' : activeTab;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen workspace-shell">
       <Navbar onLogout={handleLogout} />
-      <main id="main-content" tabIndex={-1} className="frame wide-frame review-main">
+      <main id="main-content" tabIndex={-1} className="frame workspace-width review-main">
         <header className="workspace-title review-title">
           <div className="min-w-0">
             <Link to="/dashboard" className="mb-2 inline-flex items-center gap-2 text-sm text-text-secondary hover:text-accent-brand">
@@ -451,19 +451,23 @@ export default function ContractView() {
               </div>
             )}
           </div>
-          <Button variant="outline" onClick={handleExportReport} disabled={!activeContract || !activeClauses.length}
-            title="Download a Markdown risk report for this contract">
-            {exported ? <Check size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
-            <span aria-live="polite">{exported ? 'Report downloaded' : 'Export report'}</span>
-          </Button>
+          <div className="report-action">
+            <Button variant="primary" onClick={handleExportReport} disabled={!activeContract || !activeClauses.length}
+              aria-describedby="report-format">
+              {exported ? <Check size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
+              <span>Export report</span>
+            </Button>
+            <p id="report-format" className="supporting-text" role="status">{exported ? 'Report downloaded' : 'Markdown file'}</p>
+          </div>
         </header>
 
-        <div className="review-layout sheet">
+        <div className="review-layout">
           <section ref={clauseIndex} className="clause-index" aria-labelledby="index-title">
             <div className="ledger-header">
               <h2 id="index-title" className="text-xl font-semibold tracking-tight">Clause index</h2>
               <p className="supporting-text tnum" role="status">{filteredClauses.length} of {activeClauses.length}</p>
             </div>
+            {(selectedClause || compareClauses.length === 2) && <a href="#clause-reading" className="review-jump text-sm">Go to {tab === 'compare' ? 'comparison' : tab === 'document' ? 'document' : 'clause detail'}</a>}
             <div className="grid gap-3 border-b border-rule p-4">
               <div className="relative">
                 <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" aria-hidden="true" />
@@ -471,7 +475,7 @@ export default function ContractView() {
                   placeholder="Search clauses" aria-label="Search clauses" aria-keyshortcuts="/" className="field pl-9" />
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <select className="field min-w-0 flex-1 text-sm" aria-label="Filter clauses by risk level" value={riskFilter}
+                <select className="field min-w-36 flex-1 text-sm" aria-label="Filter clauses by risk level" value={riskFilter}
                   onChange={(event) => setRiskFilter(event.target.value as 'all' | RiskLevel)}>
                   <option value="all">All risk levels</option>
                   {riskLevels.map((level) => <option key={level} value={level}>{level[0].toUpperCase()}{level.slice(1)} ({riskCounts[level]})</option>)}
@@ -532,7 +536,6 @@ export default function ContractView() {
               <span className="me-2">,</span><kbd className="kbd">/</kbd> search
               <span className="me-2">,</span><kbd className="kbd">Esc</kbd> clear search
             </p>
-            {(selectedClause || compareClauses.length === 2) && <a href="#clause-reading" className="review-jump text-sm">Go to {tab === 'compare' ? 'comparison' : tab === 'document' ? 'document' : 'clause detail'}</a>}
           </section>
 
           <section ref={reviewPane} className="review-pane" id="clause-reading" tabIndex={-1} aria-label="Clause review">
@@ -553,7 +556,7 @@ export default function ContractView() {
                         {selectedClause.number && <p className="supporting-text mt-2">{selectedClause.number}</p>}
                       </div>
                       <div className="review-score">
-                        <Badge tone={selectedClause.riskLevel} className="capitalize">{selectedClause.riskLevel} risk</Badge>
+                        <Badge tone={selectedClause.riskLevel}>{selectedClause.riskLevel[0].toUpperCase()}{selectedClause.riskLevel.slice(1)} risk</Badge>
                         {Number.isFinite(selectedClause.riskScore) && <p className="text-sm text-text-secondary tnum"><strong className="text-xl text-text-primary">{selectedClause.riskScore}</strong> / 100</p>}
                       </div>
                     </header>
@@ -582,7 +585,7 @@ export default function ContractView() {
                       </div>
                       <aside className="finding-evidence" aria-label="Evidence and decision">
                         <section className="review-reading-section finding-explanation">
-                          <h3>Why it was flagged</h3>
+                          <h3>Risk rationale</h3>
                           <p className="reading text-text-secondary">{selectedClause.riskExplanation || 'No explanation is available for this finding.'}</p>
                           <details>
                             <summary className="text-sm font-semibold">What to check</summary>
@@ -594,12 +597,12 @@ export default function ContractView() {
                     </div>
                     <nav className="finding-navigation" aria-label="Move between clauses">
                       <Button variant="ghost" size="sm" disabled={selectedIndex === 0} onClick={() => openFinding(activeClauses[selectedIndex - 1])}><ArrowLeft size={16} aria-hidden="true" /> Previous clause</Button>
-                      <Button variant="ghost" size="sm" disabled={selectedIndex === activeClauses.length - 1} onClick={() => openFinding(activeClauses[selectedIndex + 1])}>Next clause <ArrowRight size={16} aria-hidden="true" /></Button>
+                      <Button variant="ghost" size="sm" disabled={selectedIndex === activeClauses.length - 1} onClick={() => openFinding(activeClauses[selectedIndex + 1])}>Next clause</Button>
                       {nextReview && <Button variant="outline" size="sm" onClick={() => {
                         setClauseQuery('');
                         setRiskFilter('all');
                         openFinding(nextReview);
-                      }}>Next undecided <ArrowRight size={16} aria-hidden="true" /></Button>}
+                      }}>Next undecided</Button>}
                     </nav>
                   </article>
                 )}
@@ -641,10 +644,10 @@ export default function ContractView() {
                           <header className="grid gap-2">
                             <h3 className="text-xl font-semibold tracking-tight">{clause.title}</h3>
                             {clause.number && <p className="supporting-text">{clause.number}</p>}
-                            <Badge tone={clause.riskLevel} className="capitalize">{clause.riskLevel} risk{Number.isFinite(clause.riskScore) ? ` (${clause.riskScore} / 100)` : ''}</Badge>
+                            <Badge tone={clause.riskLevel}>{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)} risk{Number.isFinite(clause.riskScore) ? ` (${clause.riskScore} / 100)` : ''}</Badge>
                           </header>
                           <SourceText clause={clause} />
-                          <section className="review-reading-section"><h4>Why it was flagged</h4><p className="reading text-text-secondary">{clause.riskExplanation || 'No explanation is available.'}</p></section>
+                          <section className="review-reading-section"><h4>Risk rationale</h4><p className="reading text-text-secondary">{clause.riskExplanation || 'No explanation is available.'}</p></section>
                           {clause.suggestedRedline && <section className="review-reading-section"><h4>Suggested revision</h4><p className="reading text-text-secondary">{clause.suggestedRedline}</p></section>}
                           <section className="review-reading-section"><h4>Next step</h4><p className="reading text-text-secondary">{nextSteps[clause.riskLevel]}</p></section>
                         </article>

@@ -24,6 +24,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    cssMinify: false,
     sourcemap: false,
     rollupOptions: {
       output: {

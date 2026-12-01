@@ -5,10 +5,15 @@ const color = (token) => ({ opacityValue }) => opacityValue === undefined || opa
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
+  future: { respectDefaultRingColorOpacity: true },
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      borderColor: { DEFAULT: 'var(--rule)' },
+      ringColor: { DEFAULT: 'var(--ring)' },
+      ringOffsetColor: { DEFAULT: 'var(--bg-panel)' },
       colors: {
+        gray: { 400: 'var(--text-muted)' },
         background: { base: color('bg-base'), panel: color('bg-panel'), hover: color('bg-hover'), desk: color('bg-desk') },
         rule: color('rule'),
         control: color('control'),
