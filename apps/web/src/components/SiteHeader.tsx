@@ -7,7 +7,7 @@ export function Brand({ to = '/' }: { to?: string }) {
     <Link to={to} className="inline-flex min-h-11 shrink-0 items-center gap-2 text-[1.5rem] font-semibold" aria-label="AuditMind home">
       <svg className="size-8 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
         <circle cx="16" cy="16" r="15" fill="var(--accent)" />
-        <path d="M11 8h10v16H11z M14.5 12.5h3m-3 3.5h3m-3 3.5h2" stroke="var(--on-accent)" strokeWidth="1.6" strokeLinejoin="round" fill="none" />
+        <path d="M11 8h10v16H11z M14.5 12.5h3m-3 3.5h3m-3 3.5h2" stroke="var(--on-accent)" strokeWidth="1.5" strokeLinejoin="round" fill="none" />
       </svg>
       AuditMind
     </Link>
@@ -43,9 +43,12 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="site-header border-b-0 border-t">
+    <footer className="site-footer">
       <div className="frame flex flex-wrap items-center justify-between gap-4 py-6 text-sm text-text-secondary">
-        <span>AuditMind</span>
+        <div className="grid gap-1">
+          <span className="footer-brand">AuditMind</span>
+          <span className="footer-colophon">Set in Newsreader and Libre Franklin</span>
+        </div>
         <nav className="flex gap-5" aria-label="Legal">
           <Link className="text-link" to="/privacy">Privacy</Link>
           <Link className="text-link" to="/terms">Terms of use</Link>

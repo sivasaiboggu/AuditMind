@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { FileText } from 'lucide-react';
+import { HeroArch } from '../components/HeroArch';
 import { SiteFooter, SiteHeader } from '../components/SiteHeader';
 import { Badge } from '../components/ui';
 import { useAuth } from '../lib/auth-context';
@@ -44,7 +45,15 @@ export default function Landing() {
       <main id="main-content" tabIndex={-1}>
         <div className="landing-ground">
           <section className="frame landing-masthead">
-            <h1 className="display-lg">Read the contract.<br />Decide what <span className="script-accent">changes.</span></h1>
+            <h1 className="display-lg">
+              <span className="hero-word-mask"><span className="hero-word word-1">Read</span></span>{' '}
+              <span className="hero-word-mask"><span className="hero-word word-2">the</span></span>{' '}
+              <span className="hero-word-mask"><span className="hero-word word-3">contract.</span></span>
+              <br />
+              <span className="hero-word-mask"><span className="hero-word word-4">Decide</span></span>{' '}
+              <span className="hero-word-mask"><span className="hero-word word-5">what</span></span>{' '}
+              <span className="hero-word-mask"><span className="hero-word word-6 script-accent">changes.</span></span>
+            </h1>
             <div className="landing-intro">
               <p className="lede">AuditMind reads a contract, points to the parts that need a second look, and keeps your decisions with the agreement.</p>
               <div className="flex flex-wrap items-center gap-2">
@@ -52,6 +61,7 @@ export default function Landing() {
                 <a href="#how-it-works" className="action action-ghost">How it works</a>
               </div>
             </div>
+            <HeroArch />
           </section>
         </div>
 

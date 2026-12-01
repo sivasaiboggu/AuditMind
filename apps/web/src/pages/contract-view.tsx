@@ -454,7 +454,7 @@ export default function ContractView() {
           </div>
           <div className="review-score">
             <Badge tone={selectedClause.riskLevel}>{selectedClause.riskLevel[0].toUpperCase()}{selectedClause.riskLevel.slice(1)}</Badge>
-            {Number.isFinite(selectedClause.riskScore) && <p className="text-sm text-text-secondary tnum"><strong className="text-xl text-text-primary">{selectedClause.riskScore}</strong> / 100</p>}
+            {Number.isFinite(selectedClause.riskScore) && <p className="text-sm text-text-secondary tnum"><strong className="text-2xl font-medium text-text-primary">{selectedClause.riskScore}</strong> / 100</p>}
           </div>
         </header>
         <div className="finding-layout">
@@ -541,7 +541,8 @@ export default function ContractView() {
               <header className="grid gap-2">
                 <h3 className="font-semibold">{clause.title}</h3>
                 {clause.number && <p className="clause-number">{clause.number}</p>}
-                <Badge tone={clause.riskLevel}>{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)}{Number.isFinite(clause.riskScore) ? ` (${clause.riskScore} / 100)` : ''}</Badge>
+                <Badge tone={clause.riskLevel}>{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)}</Badge>
+                {Number.isFinite(clause.riskScore) && <p className="comparison-score"><span className="comparison-score-label">Risk score</span><strong className="font-medium">{clause.riskScore}</strong> / 100</p>}
               </header>
               <SourceText clause={clause} />
               <section className="review-reading-section"><h4>Why it needs a second look</h4><p className="reading text-text-secondary">{clause.riskExplanation || 'No explanation is available.'}</p></section>
@@ -686,7 +687,7 @@ export default function ContractView() {
                           </span>
                           <Badge tone={clause.riskLevel} className="justify-self-end">{clause.riskLevel[0].toUpperCase()}{clause.riskLevel.slice(1)}</Badge>
                           <span className="clause-row-name">{pressed && <Check size={14} aria-hidden="true" />}{clause.title}</span>
-                          {Number.isFinite(clause.riskScore) && <span className="justify-self-end text-xs text-text-muted tnum">{clause.riskScore}</span>}
+                          {Number.isFinite(clause.riskScore) && <span className="justify-self-end text-sm font-semibold text-text-secondary tnum">{clause.riskScore}</span>}
                           {clause.review && <span className="clause-outcome"><Check size={14} aria-hidden="true" /> {reviewLabel(clause.review.outcome)}</span>}
                         </button>
                       </li>

@@ -385,7 +385,7 @@ export default function Dashboard() {
                       <div className="distribution-row" key={label}>
                         <dt className="text-sm font-medium">{label}</dt>
                         <dd className="risk-bar" aria-hidden="true"><span style={{ transform: `scaleX(${count / Math.max(completedContracts.length, 1)})`, background: `var(--risk-${key})` }} /></dd>
-                        <dd className="text-xs tnum">{number.format(count)}</dd>
+                        <dd className="tnum">{number.format(count)}</dd>
                       </div>
                     );
                   })}

@@ -25,6 +25,7 @@
   --bg-panel: var(--neutral-1);
   --bg-hover: var(--neutral-2);
   --bg-desk: var(--neutral-2);
+  --bg-sepia: #efe6d6;
   --rule: var(--neutral-3);
   --control: var(--neutral-5);
   --text-primary: var(--neutral-12);
@@ -78,6 +79,7 @@
   --bg-panel: #262220;
   --bg-hover: #322c28;
   --bg-desk: var(--dark-bg-desk);
+  --bg-sepia: #2a241f;
   --rule: #3a332e;
   --control: #8a8177;
   --text-primary: #f5f1ea;

@@ -34,3 +34,5 @@ docs/redesign/wave5/screenshots/
 *.tsbuildinfo
 dist/
 .npmrc.local
+# Wave 6 redesign screenshots stay local only, never pushed
+docs/redesign/wave6/screenshots/

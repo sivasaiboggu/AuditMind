@@ -19,6 +19,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
@@ -124,6 +125,11 @@
 
 @layer components {
   .site-header { border-color: var(--rule); border-bottom-width: 1px; background: var(--bg-panel); }
+  /* Antique sepia editorial footer: a deeper paper ground, a double
+     rule, the name set in the display serif, and a short colophon. */
+  .site-footer { background: var(--bg-sepia); border-top: 3px double var(--rule); }
+  .footer-brand { font: 500 1.25rem/1.2 var(--font-display); letter-spacing: -.01em; color: var(--text-primary); }
+  .footer-colophon { font-size: var(--type-small); line-height: 1.5; color: var(--text-muted); }
   .action {
     display: inline-flex;
     justify-content: center;
@@ -173,6 +179,23 @@
 }
 
 /* The landing hero sits on the cream desk ground; the sample file below it is the white sheet. */
+/* The landing headline rises one word at a time out of a mask, in the
+   one easing curve. Six words, 50ms apart, 400ms each. Under reduced
+   motion the gate in the base layer collapses the rise to its end state. */
+.hero-word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+.hero-word { display: inline-block; transform: translateY(110%); animation: word-rise 400ms var(--ease-out) both; }
+.hero-word.word-1 { animation-delay: 0ms; }
+.hero-word.word-2 { animation-delay: 50ms; }
+.hero-word.word-3 { animation-delay: 100ms; }
+.hero-word.word-4 { animation-delay: 150ms; }
+.hero-word.word-5 { animation-delay: 200ms; }
+.hero-word.word-6 { animation-delay: 250ms; }
+@keyframes word-rise { from { transform: translateY(110%); } to { transform: translateY(0); } }
+/* One framed arch illustration on the cream desk ground. A gentle
+   4px float, same curve, slow enough to read as still at a glance. */
+.hero-arch { width: min(14rem, 100%); margin-inline: auto; animation: arch-float 6s var(--ease-out) infinite alternate; }
+.hero-arch svg { display: block; width: 100%; height: auto; }
+@keyframes arch-float { from { transform: translateY(0); } to { transform: translateY(-4px); } }
 .landing-ground { background: var(--bg-desk); border-bottom: 1px solid var(--rule); }
 .landing-masthead {
   display: grid;
@@ -217,7 +240,7 @@
 .sample-paper {
   display: grid;
   gap: var(--s-3);
-  align-content: start;
+  align-content: center;
   padding: var(--s-6) var(--s-4);
   background-color: var(--bg-panel);
 }
@@ -250,10 +273,15 @@
 @media (min-width: 900px) {
   .landing-masthead { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); gap: var(--s-8); padding-block: var(--s-16) var(--s-12); }
   .landing-intro { padding-block-end: var(--s-2); }
+  .hero-arch { grid-column: 1 / -1; width: 15rem; }
   .landing-demo { grid-template-columns: minmax(12rem, .82fr) minmax(0, 3fr); }
   .sample-reading { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
   .sample-paper { padding: var(--s-8); }
   .sample-evidence { border-top: 0; border-inline-start: 1px solid var(--rule); }
+}
+@media (min-width: 1100px) {
+  .landing-masthead { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) 13.5rem; }
+  .hero-arch { grid-column: auto; width: 100%; }
 }
 
 .public-shell { display: flex; flex-direction: column; min-height: 100svh; }
@@ -272,10 +300,10 @@
 .workspace-title > .action { align-self: flex-end; }
 .desk-masthead { align-items: end; }
 .ledger-metrics { display: grid; margin-block-start: var(--s-3); }
-.ledger-metrics > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-3); padding-block: var(--s-2); }
+.ledger-metrics > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--s-3); padding-block: var(--s-3); }
 .ledger-metrics > div + div { border-top: 1px solid var(--rule); }
 .ledger-metrics dt { color: var(--text-secondary); }
-.ledger-metrics dd { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
+.ledger-metrics dd { font-size: 1.75rem; font-weight: 500; font-variant-numeric: tabular-nums; text-align: end; }
 .ledger-metrics .metric-unavailable { font-size: var(--type-small); }
 .ledger-metrics .metric-meta { grid-column: 1 / -1; color: var(--text-muted); font-size: var(--type-small); text-align: start; }
 .ledger-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s-8); }
@@ -298,7 +326,8 @@ a.ledger-name:hover { text-decoration-color: var(--accent); }
 .ledger-row > .icon-control { grid-column: 2; grid-row: 1 / span 2; }
 .ledger-delete { grid-column: 1 / -1; grid-row: 3; }
 .ledger-aside { min-width: 0; border-radius: var(--radius-surface); display: grid; gap: var(--s-6); padding: var(--s-4); border: 1px solid var(--rule); background: var(--bg-desk); }
-.distribution-row { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 2ch; align-items: center; gap: 8px; }
+.distribution-row { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 2ch; align-items: center; gap: 12px; }
+.distribution-row dd:last-child { font-size: .875rem; font-weight: 600; }
 .risk-bar { height: 8px; background: var(--bg-hover); }
 .risk-bar > span { display: block; height: 100%; transform-origin: left; transition: transform 400ms var(--ease-out); }
 @media (min-width: 620px) {
@@ -368,9 +397,13 @@ a.ledger-name:hover { text-decoration-color: var(--accent); }
 .review-reading-section > div { width: 100%; }
 .review-reading-section h3, .review-reading-section h4 { font-weight: 600; }
 .source-section { gap: var(--s-3); padding: var(--s-4); border: 0; background: var(--bg-desk); color: var(--text-primary); }
-.comparison-grid { display: grid; align-items: start; gap: var(--s-4); }
-.comparison-column { display: grid; gap: var(--s-4); min-width: 0; padding: var(--s-4); border-top: 2px solid var(--rule); }
+.comparison-grid { display: grid; align-items: start; gap: var(--s-4); background: var(--bg-desk); padding: var(--s-4); }
+.comparison-column { display: grid; gap: var(--s-6); min-width: 0; padding: var(--s-6); border: 1px solid var(--rule); border-top: 2px solid var(--rule); background: var(--bg-panel); }
 .comparison-column h3 { overflow-wrap: anywhere; }
+/* Two files on one desk: the risk score is set as a figure, not hidden
+   inside the small badge text. */
+.comparison-score { font-size: 1.5rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.comparison-score-label { display: block; font-size: var(--type-small); font-weight: 400; color: var(--text-muted); }
 .chat-transcript { display: flex; flex-direction: column; gap: var(--s-3); min-height: 10rem; max-height: 55svh; overflow: auto; overscroll-behavior: contain; padding: var(--s-4); background: var(--bg-base); border: 1px solid var(--rule); }
 .chat-message { display: grid; gap: var(--s-2); padding: var(--s-3) 0; }
 .chat-message + .chat-message { border-block-start: 1px solid var(--rule); }
@@ -467,7 +500,7 @@ summary { min-height: var(--target); align-content: center; cursor: pointer; }
 .ledger-file { display: flex; align-items: flex-start; gap: var(--s-3); min-width: 0; }
 .ledger-file > svg { color: var(--text-muted); flex: none; margin-block-start: var(--s-3); }
 .ledger-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2); font-size: var(--type-small); }
-.ledger-score strong { font-size: 1.25rem; }
+.ledger-score strong { font-size: 1.5rem; font-weight: 500; }
 .ledger-aside { padding: var(--s-6); }
 .ledger-aside > section + section { border-block-start: 1px solid var(--rule); padding-block-start: var(--s-4); }
 .report-action { display: grid; justify-items: start; gap: var(--s-1); }
