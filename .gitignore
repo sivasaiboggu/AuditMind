@@ -36,3 +36,5 @@ dist/
 .npmrc.local
 # Wave 6 redesign screenshots stay local only, never pushed
 docs/redesign/wave6/screenshots/
+# Wave 7 redesign screenshots stay local only, never pushed
+docs/redesign/wave7/screenshots/

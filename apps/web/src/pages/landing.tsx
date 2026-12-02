@@ -100,8 +100,9 @@ export default function Landing() {
         <section id="how-it-works" className="frame editorial-section">
           <h2 className="section-title">From upload to decision</h2>
           <ol className="step-list">
-            {steps.map(([title, description]) => (
+            {steps.map(([title, description], index) => (
               <li key={title}>
+                <span className="step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <div>
                   <h3 className="font-semibold">{title}</h3>
                   <p className="reading mt-1 text-text-secondary">{description}</p>
