@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ruled Current: the AuditMind generative hero</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --paper: #f7f3ee; --ink: #1e1c1a; --accent: #7c2d2d; --rule: #e5e0d8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); }
+  header { padding: 24px 32px 8px; }
+  h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
+  header p { margin: 0; color: #57504a; font-family: system-ui, sans-serif; font-size: 14px; }
+  main { display: grid; grid-template-columns: 240px 1fr; gap: 0; }
+  aside { padding: 16px 24px 24px 32px; font-family: system-ui, sans-serif; font-size: 14px; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6b6560; margin: 20px 0 8px; }
+  aside h2:first-child { margin-top: 0; }
+  .seed-row { display: flex; gap: 6px; align-items: center; }
+  .seed-num { font-size: 22px; font-weight: 600; min-width: 64px; }
+  button { font: inherit; padding: 6px 10px; border: 1px solid #9a9186; border-radius: 8px; background: #fff; cursor: pointer; }
+  button:hover { background: #efe6d6; }
+  input[type="number"] { font: inherit; width: 88px; padding: 6px; border: 1px solid #9a9186; border-radius: 8px; background: #fff; }
+  label { display: grid; gap: 4px; margin-bottom: 12px; }
+  label span { color: #57504a; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="color"] { width: 48px; height: 32px; padding: 0; border: 1px solid #9a9186; border-radius: 8px; background: #fff; }
+  .stage { position: relative; min-height: 560px; border-left: 1px solid var(--rule); background: var(--paper); overflow: hidden; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage .headline { position: absolute; left: 48px; top: 120px; max-width: 520px; font-size: 56px; line-height: 1.05; font-weight: 500; letter-spacing: -.02em; }
+  .stage .headline em { font-family: cursive; color: var(--accent); font-style: normal; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr; } .stage { border-left: 0; min-height: 420px; } .stage .headline { left: 20px; top: 48px; font-size: 36px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ruled Current</h1>
+  <p>The AuditMind generative hero. Same seed, same page. Seed 17 is the one on the landing page. Lines part around the headline block and gather under it.</p>
+</header>
+<main>
+  <aside>
+    <h2>Seed</h2>
+    <div class="seed-row">
+      <span class="seed-num" id="seed-num">17</span>
+      <button id="prev" type="button">Prev</button>
+      <button id="next" type="button">Next</button>
+      <button id="random" type="button">Random</button>
+    </div>
+    <div class="seed-row" style="margin-top:8px">
+      <input id="jump" type="number" min="1" max="9999" value="17" aria-label="Jump to seed">
+      <button id="go" type="button">Go</button>
+    </div>
+    <h2>Parameters</h2>
+    <label><span>Lines <b id="lines-val">200</b></span><input id="lines" type="range" min="40" max="500" step="10" value="200"></label>
+    <label><span>Speed <b id="speed-val">1</b></span><input id="speed" type="range" min="0" max="4" step="1" value="1"></label>
+    <label><span>Accent every <b id="accent-val">24</b> lines</span><input id="accent" type="range" min="8" max="60" step="1" value="24"></label>
+    <h2>Colours</h2>
+    <label><span>Ink</span><input id="ink" type="color" value="#1e1c1a"></label>
+    <label><span>Seal burgundy</span><input id="seal" type="color" value="#7c2d2d"></label>
+    <h2>Actions</h2>
+    <div class="actions">
+      <button id="regenerate" type="button">Regenerate</button>
+      <button id="reset" type="button">Reset</button>
+      <button id="download" type="button">Download PNG</button>
+    </div>
+  </aside>
+  <div class="stage" id="stage">
+    <canvas id="canvas"></canvas>
+    <div class="headline">Read the contract.<br>Decide what <em>changes.</em></div>
+  </div>
+</main>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var state = { seed: 17, lines: 200, speed: 1, accentEvery: 24, ink: '#1e1c1a', seal: '#7c2d2d' };
+  var clearZone = { x0: 0.04, y0: 0, x1: 0.96, y1: 0.34 };
+  var defaults = Object.assign({}, state);
+  var particles = [], pointer = { x: -9999, y: -9999 }, width = 0, height = 0, raf = 0;
+
+  function mulberry32(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6d2b79f5) >>> 0;
+      var v = s;
+      v = Math.imul(v ^ (v >>> 15), v | 1);
+      v ^= v + Math.imul(v ^ (v >>> 7), v | 61);
+      return ((v ^ (v >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hash2(seed, x, y) {
+    var h = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function smooth(t) { return t * t * (3 - 2 * t); }
+  function makeNoise(seed) {
+    return function (x, y) {
+      var x0 = Math.floor(x), y0 = Math.floor(y);
+      var fx = smooth(x - x0), fy = smooth(y - y0);
+      var a = hash2(seed, x0, y0), b = hash2(seed, x0 + 1, y0);
+      var c = hash2(seed, x0, y0 + 1), d = hash2(seed, x0 + 1, y0 + 1);
+      return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+    };
+  }
+  var noise = makeNoise(state.seed);
+  function fieldAngle(x, y) {
+    var drift = (noise(x * 0.004, y * 0.004) - 0.5) * 0.9;
+    var swell = (noise(x * 0.0016 + 40, y * 0.0016 + 40) - 0.5) * 0.5;
+    return drift + swell;
+  }
+  function smooth01(t) { var c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); }
+  function clearZonePoint(x, y) {
+    var left = clearZone.x0 * width, top = clearZone.y0 * height;
+    var right = clearZone.x1 * width, bottom = clearZone.y1 * height;
+    var soft = 60;
+    var sx = smooth01((x - (left - soft)) / (soft * 2)) * (1 - smooth01((x - (right - soft)) / (soft * 2)));
+    if (sx <= 0) return { x: x, y: y };
+    var target = bottom + 6 + (y - top) * 0.02;
+    var push = (target - y) * sx;
+    if (push <= 0) return { x: x, y: y };
+    return { x: x, y: y + push };
+  }
+  function hexA(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function seedParticles() {
+    var random = mulberry32(state.seed);
+    particles = [];
+    for (var i = 0; i < state.lines; i++) {
+      particles.push({ x: random() * width, y: random() * height, trail: [], accent: i % state.accentEvery === state.accentEvery - 1 });
+    }
+  }
+  function resize() {
+    var rect = stage.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    width = Math.max(1, Math.round(rect.width));
+    height = Math.max(1, Math.round(rect.height));
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seedParticles();
+  }
+  function angleAt(x, y) {
+    var angle = fieldAngle(x, y);
+    var dx = x - pointer.x, dy = y - pointer.y;
+    var dist = Math.hypot(dx, dy);
+    if (dist < 140 && dist > 0.5) {
+      var away = Math.atan2(dy, dx);
+      var push = (1 - dist / 140) * 0.9;
+      var diff = ((away - angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      angle += diff * push;
+    }
+    return angle;
+  }
+  function frame() {
+    ctx.clearRect(0, 0, width, height);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      for (var s = 0; s < state.speed; s++) {
+        var angle = angleAt(p.x, p.y);
+        p.x += Math.cos(angle) * 2.2;
+        p.y += Math.sin(angle) * 2.2;
+        if (p.x < -20 || p.x > width + 20 || p.y < -20 || p.y > height + 20) {
+          p.x = Math.random() * width; p.y = Math.random() * height; p.trail = [];
+        }
+      }
+      p.trail.push(clearZonePoint(p.x, p.y));
+      if (p.trail.length > 64) p.trail.shift();
+      if (p.trail.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(p.trail[0].x, p.trail[0].y);
+      for (var t = 0; t < p.trail.length; t++) ctx.lineTo(p.trail[t].x, p.trail[t].y);
+      ctx.strokeStyle = p.accent ? hexA(state.seal, 0.30) : hexA(state.ink, 0.13);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function setSeed(seed) {
+    state.seed = seed;
+    document.getElementById('seed-num').textContent = seed;
+    document.getElementById('jump').value = seed;
+    noise = makeNoise(seed);
+    seedParticles();
+  }
+  function bind(id, fn) { document.getElementById(id).addEventListener('click', fn); }
+  bind('prev', function () { setSeed(Math.max(1, state.seed - 1)); });
+  bind('next', function () { setSeed(state.seed + 1); });
+  bind('random', function () { setSeed(1 + Math.floor(Math.random() * 9999)); });
+  bind('go', function () {
+    var v = parseInt(document.getElementById('jump').value, 10);
+    if (v >= 1 && v <= 9999) setSeed(v);
+  });
+  bind('regenerate', function () { seedParticles(); });
+  bind('reset', function () {
+    Object.assign(state, defaults);
+    document.getElementById('lines').value = state.lines;
+    document.getElementById('speed').value = state.speed;
+    document.getElementById('accent').value = state.accentEvery;
+    document.getElementById('ink').value = state.ink;
+    document.getElementById('seal').value = state.seal;
+    document.getElementById('lines-val').textContent = state.lines;
+    document.getElementById('speed-val').textContent = state.speed;
+    document.getElementById('accent-val').textContent = state.accentEvery;
+    setSeed(state.seed);
+  });
+  bind('download', function () {
+    var a = document.createElement('a');
+    a.download = 'ruled-current-seed-' + state.seed + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+  function slider(id, key, valId) {
+    document.getElementById(id).addEventListener('input', function (e) {
+      state[key] = parseInt(e.target.value, 10);
+      document.getElementById(valId).textContent = state[key];
+      if (key === 'lines' || key === 'accentEvery') seedParticles();
+    });
+  }
+  slider('lines', 'lines', 'lines-val');
+  slider('speed', 'speed', 'speed-val');
+  slider('accent', 'accentEvery', 'accent-val');
+  document.getElementById('ink').addEventListener('input', function (e) { state.ink = e.target.value; });
+  document.getElementById('seal').addEventListener('input', function (e) { state.seal = e.target.value; });
+  stage.addEventListener('pointermove', function (e) {
+    var rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+  });
+  stage.addEventListener('pointerleave', function () { pointer.x = -9999; pointer.y = -9999; });
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

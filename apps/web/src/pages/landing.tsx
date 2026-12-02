@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { FileText } from 'lucide-react';
-import { HeroArch } from '../components/HeroArch';
+import { FlowField } from '../components/FlowField';
+import { CaseFilm } from '../components/CaseFilm';
 import { SiteFooter, SiteHeader } from '../components/SiteHeader';
 import { Badge } from '../components/ui';
 import { useAuth } from '../lib/auth-context';
@@ -26,12 +27,6 @@ const samples = [
   },
 ] as const;
 
-const steps = [
-  ['Upload an agreement', 'Choose a PDF, DOCX or TXT file up to 15 MB. Scans need OCR before upload.'],
-  ['Read the findings', 'Check the original text, matched wording and proposed revisions where available. Compare two clauses when you need to see them together.'],
-  ['Record your decisions', 'Accept a clause as written, request a revision or escalate it with a note. Export a Markdown report for your review.'],
-];
-
 export default function Landing() {
   const { user, loading } = useAuth();
   const [sampleIndex, setSampleIndex] = useState(0);
@@ -44,8 +39,10 @@ export default function Landing() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
         <div className="landing-ground">
+          <FlowField />
           <section className="frame landing-masthead">
-            <h1 className="display-lg">
+            <p className="news-pill">Contract review, on the record</p>
+            <h1 className="display-hero">
               <span className="hero-word-mask"><span className="hero-word word-1">Read</span></span>{' '}
               <span className="hero-word-mask"><span className="hero-word word-2">the</span></span>{' '}
               <span className="hero-word-mask"><span className="hero-word word-3">contract.</span></span>
@@ -54,58 +51,64 @@ export default function Landing() {
               <span className="hero-word-mask"><span className="hero-word word-5">what</span></span>{' '}
               <span className="hero-word-mask"><span className="hero-word word-6 script-accent">changes.</span></span>
             </h1>
-            <div className="landing-intro">
-              <p className="lede">AuditMind reads a contract, points to the parts that need a second look, and keeps your decisions with the agreement.</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <Link to="/login" className="action action-primary">Start a review</Link>
-                <a href="#how-it-works" className="action action-ghost">How it works</a>
+            <p className="lede landing-lede">AuditMind reads a contract, points to the parts that need a second look, and keeps your decisions with the agreement.</p>
+            <div className="landing-actions">
+              <Link to="/login" className="action action-primary">Start a review</Link>
+              <a href="#how-it-works" className="action action-ghost">How it works</a>
+            </div>
+            <p className="supporting-text">Reads PDF, DOCX and TXT files up to 15 MB.</p>
+
+            <div className="hero-window" aria-labelledby="sample-title">
+              <div className="hero-window-bar">
+                <span className="hero-window-dot" aria-hidden="true" />
+                <span className="hero-window-dot" aria-hidden="true" />
+                <span className="hero-window-dot" aria-hidden="true" />
+                <span className="hero-window-file"><FileText size={15} aria-hidden="true" /> <span id="sample-title">Sample mutual NDA</span></span>
+                <Badge tone={sample.risk}>{sample.risk[0].toUpperCase()}{sample.risk.slice(1)}</Badge>
+              </div>
+              <div className="hero-window-body">
+                <div className="sample-tabs" role="group" aria-label="Sample findings">
+                  {samples.map(({ title, section }, index) => (
+                    <button key={title} type="button" aria-pressed={sampleIndex === index} onClick={() => setSampleIndex(index)}>
+                      <span className="clause-number">{section}</span>
+                      <span>{title}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="sample-reading" key={sample.section}>
+                  <div className="sample-paper">
+                    <h2 className="section-title">{sample.title}</h2>
+                    <blockquote className="reading">
+                      {splitByMatchedTerms(sample.text, [...sample.terms]).map((segment, index) =>
+                        segment.matched ? <strong key={index} className="evidence-mark">{segment.text}</strong> : segment.text,
+                      )}
+                    </blockquote>
+                  </div>
+                  <div className="sample-evidence">
+                    <h3>Why it was flagged</h3>
+                    <p className="reading text-text-secondary">{sample.explanation}</p>
+                  </div>
+                </div>
               </div>
             </div>
-            <HeroArch />
           </section>
         </div>
 
-        <section className="frame landing-demo" aria-labelledby="sample-title">
-          <div className="sample-file">
-            <div className="sample-file-header">
-              <FileText size={18} aria-hidden="true" />
-              <h2 id="sample-title">Sample mutual NDA</h2>
-            </div>
-            <div className="sample-tabs" role="group" aria-label="Sample findings">
-              {samples.map(({ title, section }, index) => (
-                <button key={title} type="button" aria-pressed={sampleIndex === index} onClick={() => setSampleIndex(index)}>
-                  <span className="clause-number">{section}</span>
-                  <span>{title}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="sample-reading" key={sample.section}>
-            <div className="sample-paper">
-              <h3 className="section-title">{sample.title}</h3>
-              <blockquote className="reading">
-                {splitByMatchedTerms(sample.text, [...sample.terms]).map((segment, index) =>
-                  segment.matched ? <strong key={index} className="evidence-mark">{segment.text}</strong> : segment.text,
-                )}
-              </blockquote>
-            </div>
-            <div className="sample-evidence">
-              <Badge tone={sample.risk}>{sample.risk[0].toUpperCase()}{sample.risk.slice(1)}</Badge>
-              <h3>Why it was flagged</h3>
-              <p className="reading text-text-secondary">{sample.explanation}</p>
-            </div>
-          </div>
-        </section>
+        <CaseFilm />
 
-        <section id="how-it-works" className="frame editorial-section">
-          <h2 className="section-title">From upload to decision</h2>
-          <ol className="step-list">
-            {steps.map(([title, description], index) => (
-              <li key={title}>
-                <span className="step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="reading mt-1 text-text-secondary">{description}</p>
+        <section className="frame sample-ledger" aria-labelledby="ledger-title">
+          <div className="sample-ledger-head">
+            <p className="news-pill">Two clauses, read closely</p>
+            <h2 id="ledger-title" className="section-title sample-ledger-title">What a finding looks like</h2>
+            <p className="reading text-text-secondary">Each finding shows the original wording, the matched terms underlined, and why it needs a second look. Nothing is hidden behind a score.</p>
+          </div>
+          <ol className="sample-ledger-rows">
+            {samples.map((finding) => (
+              <li key={finding.title} className="sample-ledger-row" data-risk={finding.risk}>
+                <span className="sample-ledger-risk">{finding.risk[0].toUpperCase()}{finding.risk.slice(1)}</span>
+                <div className="min-w-0">
+                  <h3 className="font-semibold">{finding.title} <span className="clause-number">{finding.section}</span></h3>
+                  <p className="reading mt-1 text-text-secondary">{finding.explanation}</p>
                 </div>
               </li>
             ))}

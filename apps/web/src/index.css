@@ -39,6 +39,26 @@
     font: 500 var(--type-page)/1.05 var(--font-display);
     letter-spacing: -.02em;
   }
+  /* The centred hero headline: fluid, one line of thought per line. */
+  .display-hero {
+    font: 500 var(--type-hero)/1.02 var(--font-display);
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+  /* A mono readout pill: the one small label that says what the page is. */
+  .news-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 6px 14px;
+    border: 1px solid var(--control);
+    border-radius: 999px;
+    background: var(--bg-panel);
+    color: var(--text-secondary);
+    font: 500 .75rem/1.4 var(--font-mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
   .page-title {
     font: 500 var(--type-page)/1.1 var(--font-display);
     letter-spacing: -.02em;
@@ -76,7 +96,7 @@
     min-height: var(--target);
     padding: var(--s-2) var(--s-3);
     border: 1px solid var(--control);
-    border-radius: var(--radius-control);
+    border-radius: 8px;
     background: var(--bg-panel);
     color: var(--text-primary);
     font-size: 1rem;
@@ -124,11 +144,10 @@
 .skip-link:focus { transform: none; }
 
 @layer components {
-  .site-header { border-color: var(--rule); border-bottom-width: 1px; background: var(--bg-panel); }
-  /* Antique sepia editorial footer: a deeper paper ground, a double
-     rule, the name set in the display serif, and a short colophon. */
+  .site-header { border-color: var(--rule); border-bottom: 3px double var(--rule); background: var(--bg-panel); }
+  /* Sepia footer ground, double rule, the name set large in the display serif. */
   .site-footer { background: var(--bg-sepia); border-top: 3px double var(--rule); }
-  .footer-brand { font: 500 1.25rem/1.2 var(--font-display); letter-spacing: -.01em; color: var(--text-primary); }
+  .footer-brand { font: 500 2rem/1.1 var(--font-display); letter-spacing: -.02em; color: var(--text-primary); }
   .footer-colophon { font-size: var(--type-small); line-height: 1.5; color: var(--text-muted); }
   .action {
     display: inline-flex;
@@ -178,7 +197,6 @@
   }
 }
 
-/* The landing hero sits on the cream desk ground; the sample file below it is the white sheet. */
 /* The landing headline rises one word at a time out of a mask, in the
    one easing curve. Six words, 50ms apart, 400ms each. Under reduced
    motion the gate in the base layer collapses the rise to its end state. */
@@ -191,48 +209,67 @@
 .hero-word.word-5 { animation-delay: 200ms; }
 .hero-word.word-6 { animation-delay: 250ms; }
 @keyframes word-rise { from { transform: translateY(110%); } to { transform: translateY(0); } }
-/* One framed arch illustration on the cream desk ground. The arch
-   arrives once on load and settles, then the wax seal stamps in last.
-   No looping motion: the entrance plays once and stays still. */
-.hero-arch { width: min(14rem, 100%); margin-inline: auto; animation: arch-enter 700ms var(--ease-out) 120ms both; }
-.hero-arch svg { display: block; width: 100%; height: auto; }
-@keyframes arch-enter { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-/* The seal stamps in last, 240ms, after the headline words (done at
-   650ms) and the arch have settled. */
-.hero-seal { transform-box: fill-box; transform-origin: center; animation: seal-stamp 240ms var(--ease-out) 650ms both; }
-@keyframes seal-stamp { from { transform: scale(1.35); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.landing-ground { background: var(--bg-desk); border-bottom: 1px solid var(--rule); }
+/* The landing hero sits on the cream desk ground. The headline is
+   centred over the desk, the ruled lines part around it, and the sample
+   finding rises below it as the product's own window. */
+.landing-ground { position: relative; background: var(--bg-desk); border-bottom: 1px solid var(--rule); overflow: hidden; }
+/* Ruled Current, seed 17: the seeded flow field sits behind the hero
+   and fills the whole desk ground. Lines part around the headline block
+   and gather under it. The headline and the window sit above it. */
+.flow-field { position: absolute; inset: 0; }
+.flow-field canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.landing-ground .landing-masthead { position: relative; }
+/* The hero owns the first screen, centred: pill, headline, lede,
+   actions, one hard fact, then the sample window. */
 .landing-masthead {
   display: grid;
-  gap: var(--s-6);
-  align-items: end;
-  padding-block: var(--s-12) var(--s-8);
+  gap: var(--s-5);
+  justify-items: center;
+  text-align: center;
+  padding-block: var(--s-12) var(--s-10);
 }
-.landing-intro { display: grid; justify-items: start; gap: var(--s-4); }
-.landing-demo {
-  display: grid;
-  min-width: 0;
-  margin-bottom: var(--s-12);
+/* The hero owns the first screen: on a wide desk it fills the viewport
+   below the header, so the case film starts on the second screen. */
+@media (min-width: 900px) {
+  .landing-masthead:not(.masthead-short) {
+    min-height: calc(100svh - 4rem);
+    align-content: center;
+  }
+}
+.landing-intro { display: grid; justify-items: center; gap: var(--s-4); text-align: center; }
+.landing-lede { margin-inline: auto; font-size: 1.125rem; }
+.landing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
+/* The sample finding as the product's own window: a white sheet with a
+   window bar, square corners on purpose, because it is a sheet of paper
+   on the desk, not a card. */
+.hero-window {
+  width: min(100%, 56rem);
+  margin-top: var(--s-6);
   background: var(--bg-panel);
   border: 1px solid var(--rule);
-  /* Square corners on purpose: this is a sheet of paper on the desk, not a card. */
+  box-shadow: var(--shadow-2);
+  text-align: start;
 }
-.sample-file { min-width: 0; padding-block: var(--s-2) var(--s-4); }
-.sample-file-header {
+.hero-window-bar {
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  padding: var(--s-4);
-  font-weight: 600;
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-desk);
 }
-.sample-file-header svg { color: var(--accent); flex: none; }
-.sample-tabs { display: grid; }
+.hero-window-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--control); background: var(--bg-panel); }
+.hero-window-file { display: inline-flex; align-items: center; gap: var(--s-2); min-width: 0; margin-inline: auto var(--s-2); font-weight: 600; }
+.hero-window-body { display: grid; min-width: 0; }
+/* The window's tabs sit in a row under the bar on a phone, and in a
+   left rail beside the reading on a wide desk. The pressed tab carries
+   the burgundy file number. */
+.sample-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
 .sample-tabs button {
-  position: relative;
   display: grid;
   gap: var(--s-1);
   padding: var(--s-3) var(--s-4);
-  border-block-start: 1px solid var(--rule);
+  border-inline-end: 1px solid var(--rule);
   color: var(--text-secondary);
   font-weight: 500;
   text-align: start;
@@ -240,7 +277,7 @@
 }
 .sample-tabs button:focus-visible { outline-offset: -4px; }
 .sample-tabs button:hover { background: var(--bg-hover); }
-.sample-tabs button[aria-pressed='true'] { background: var(--bg-panel); color: var(--text-primary); }
+.sample-tabs button[aria-pressed='true'] { background: var(--selection); color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--accent); }
 .sample-reading { display: grid; min-width: 0; }
 .sample-paper {
   display: grid;
@@ -266,29 +303,121 @@
   border-top: 1px solid var(--rule);
 }
 .step-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2) var(--s-4); align-items: start; padding-block: var(--s-4); border-bottom: 1px solid var(--rule); }
+/* The case film: one scroll moment. The chapters open one at a time at
+   the left while the stage at the right parts, seals and draws its
+   route. On a wide desk the section fills the screen and pins while the
+   scroll drives it. On a phone the file sits open, the route drawn, the
+   seal pressed, with no pin and no scroll morph. */
+.case-film {
+  position: relative;
+  display: grid;
+  gap: var(--s-8);
+  padding-block: var(--s-12);
+  background: var(--bg-desk);
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+.film-chapters { display: grid; gap: var(--s-5); align-content: center; justify-items: start; min-width: 0; }
+.film-title { font: 500 var(--type-page)/1.05 var(--font-display); letter-spacing: -.02em; }
+.film-steps { display: grid; width: 100%; }
+.film-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2) var(--s-4);
+  align-items: start;
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--rule);
+  will-change: opacity, transform;
+}
+.film-steps li:last-child { border-bottom: 0; }
+.film-stage { display: grid; gap: var(--s-2); min-width: 0; align-content: center; }
+.film-layers { position: relative; aspect-ratio: 1 / 1; max-height: 26rem; width: 100%; margin-inline: auto; }
+/* Two sheets on the desk: the contract sheet slides away as the scroll
+   opens the file, the findings sheet rises under the seal. */
+.film-sheet {
+  position: absolute;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  width: 62%;
+  padding: var(--s-4);
+  background: var(--bg-panel);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-2);
+  will-change: transform, opacity;
+}
+.film-contract { top: 4%; left: 0; transform: rotate(-1.5deg); }
+.film-findings { right: 0; bottom: 6%; width: 58%; border-top: 3px double var(--rule); transform: rotate(1deg); }
+.film-sheet-title { font-weight: 600; }
+.film-sheet-risk { color: var(--risk-critical); font: 500 .75rem/1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.film-line { display: block; height: 6px; background: var(--rule); border-radius: 3px; }
+.film-line-marked { background: color-mix(in srgb, var(--accent) 45%, var(--bg-panel)); }
+.film-line-short { width: 55%; }
+.film-seal { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.film-poster { position: absolute; inset: 0; display: grid; place-items: center; }
+.film-poster svg { width: 12rem; height: 12rem; }
+/* The route draws itself across the foot of the stage: a dashed guide
+   under it, the burgundy line over it, one dot riding the line. The
+   station labels sit in HTML under the route, lined up with the
+   stations, so they are never clipped by the SVG edge. */
+.film-route { display: block; width: 100%; height: auto; }
+.film-route-labels { position: relative; height: 1.25rem; }
+.film-route-labels span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  font: 500 .75rem/1.4 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The apron: a solid block of the next section's ground, so the pinned
+   stage climbs off and the page continues with no seam. */
+.film-apron { height: 12vh; background: var(--bg-panel); margin-inline: calc(-1 * var(--gutter)); margin-bottom: calc(-1 * var(--s-12)); }
+/* The sample ledger: both findings as full rows, each with its risk
+   spine on the left edge. */
+.sample-ledger { display: grid; gap: var(--s-8); padding-block: var(--s-12); }
+.sample-ledger-head { display: grid; gap: var(--s-4); justify-items: start; max-width: 52rem; }
+.sample-ledger-title { font: 500 var(--type-page)/1.05 var(--font-display); letter-spacing: -.02em; }
+.sample-ledger-rows { display: grid; border-top: 1px solid var(--rule); }
+.sample-ledger-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2) var(--s-6);
+  align-items: start;
+  padding-block: var(--s-5);
+  border-bottom: 1px solid var(--rule);
+  border-inline-start: 3px solid var(--rule);
+  padding-inline-start: var(--s-4);
+}
+.sample-ledger-row[data-risk='critical'] { border-inline-start-color: var(--risk-critical); }
+.sample-ledger-row[data-risk='high'] { border-inline-start-color: var(--risk-high); }
+.sample-ledger-row[data-risk='medium'] { border-inline-start-color: var(--risk-medium); }
+.sample-ledger-row[data-risk='low'] { border-inline-start-color: var(--risk-low); }
+.sample-ledger-risk { font: 500 .75rem/1.6 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-secondary); padding-top: 2px; }
+@media (min-width: 900px) {
+  .case-film { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--s-12); align-items: center; min-height: 100svh; }
+  .film-layers { max-height: none; }
+  .film-stage { height: 100%; }
+}
 /* Each step carries its file number, set large in the display serif. */
 .step-number { font: 500 1.75rem/1.1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
 .step-list li:first-child { padding-top: 0; }
 .step-list li:last-child { padding-bottom: 0; border-bottom: 0; }
 .last-editorial { margin-bottom: var(--s-8); }
 @media (min-width: 640px) {
-  .landing-demo { grid-template-columns: minmax(0, .65fr) minmax(0, 1.65fr); }
-  .sample-file { border-inline-end: 1px solid var(--rule); }
+  .hero-window-body { grid-template-columns: minmax(12rem, .8fr) minmax(0, 3fr); }
+  .sample-tabs { flex-direction: column; flex-wrap: nowrap; border-bottom: 0; border-inline-end: 1px solid var(--rule); }
+  .sample-tabs button { border-inline-end: 0; border-block-end: 1px solid var(--rule); }
   .sample-paper, .sample-evidence { padding: var(--s-6); }
   .editorial-section { grid-template-columns: 1fr 1.6fr; gap: var(--s-12); padding-block: var(--s-10); }
 }
 @media (min-width: 900px) {
-  .landing-masthead { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); gap: var(--s-8); padding-block: var(--s-16) var(--s-12); }
-  .landing-intro { padding-block-end: var(--s-2); }
-  .hero-arch { grid-column: 1 / -1; width: 15rem; }
-  .landing-demo { grid-template-columns: minmax(12rem, .82fr) minmax(0, 3fr); }
+  .landing-masthead { padding-block: var(--s-16) var(--s-12); }
   .sample-reading { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
   .sample-paper { padding: var(--s-8); }
   .sample-evidence { border-top: 0; border-inline-start: 1px solid var(--rule); }
-}
-@media (min-width: 1100px) {
-  .landing-masthead { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) 16rem; }
-  .hero-arch { grid-column: auto; width: 100%; }
 }
 
 .public-shell { display: flex; flex-direction: column; min-height: 100svh; }
@@ -356,7 +485,8 @@ a.ledger-name:hover { text-decoration-color: var(--accent); }
   min-height: 16rem;
   padding: var(--s-6) var(--s-4);
   border: 1px dashed var(--control);
-  background: var(--bg-base);
+  border-top: 3px double var(--rule);
+  background: var(--bg-desk);
   text-align: center;
 }
 .dropzone[data-active='true'] { border-color: var(--accent); background: var(--bg-hover); }
@@ -464,6 +594,22 @@ a.ledger-name:hover { text-decoration-color: var(--accent); }
 .decision-note { resize: vertical; }
 .decision-status:empty { display: none; }
 .decision-saved { display: inline-flex; align-items: center; gap: var(--s-1); font-size: .8125rem; color: var(--accent); }
+/* A saved decision is stamped on the file: bordered, upper case, tilted two degrees. */
+.decision-panel .decision-saved { border: 2px solid var(--accent); border-radius: 4px; padding: 4px 10px; font: 600 .75rem/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-2deg); }
+/* The finding's risk figure is set as an evidence number, large in the display serif. */
+.review-score { align-items: baseline; }
+.review-score strong { font: 500 2.25rem/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+/* Clause rows carry their risk on the left edge, so the index reads at a glance. */
+.clause-row[data-risk='critical'] { box-shadow: inset 3px 0 0 var(--risk-critical); }
+.clause-row[data-risk='high'] { box-shadow: inset 3px 0 0 var(--risk-high); }
+.clause-row[data-risk='medium'] { box-shadow: inset 3px 0 0 var(--risk-medium); }
+.clause-row[data-risk='low'] { box-shadow: inset 3px 0 0 var(--risk-low); }
+/* Dashboard rows carry the same risk spine, and the score is set large. */
+.ledger-row[data-risk='critical'] { box-shadow: inset 3px 0 0 var(--risk-critical); }
+.ledger-row[data-risk='high'] { box-shadow: inset 3px 0 0 var(--risk-high); }
+.ledger-row[data-risk='medium'] { box-shadow: inset 3px 0 0 var(--risk-medium); }
+.ledger-row[data-risk='low'] { box-shadow: inset 3px 0 0 var(--risk-low); }
+.ledger-score strong { font: 500 1.75rem/1 var(--font-display); letter-spacing: -.01em; }
 .finding-navigation { display: flex; flex-wrap: wrap; gap: var(--s-2); padding-block-start: var(--s-3); border-top: 1px solid var(--rule); }
 .document-sections { min-width: 0; background: var(--bg-desk); color: var(--text-primary); }
 .document-sections li { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-4); scroll-margin-top: var(--s-4); }

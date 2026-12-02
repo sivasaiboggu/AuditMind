@@ -49,7 +49,8 @@ export function SiteFooter() {
           <span className="footer-brand">AuditMind</span>
           <span className="footer-colophon">Set in Newsreader and Libre Franklin</span>
         </div>
-        <nav className="flex gap-5" aria-label="Legal">
+        <nav className="flex gap-5" aria-label="Site">
+          <Link className="text-link" to="/about">About</Link>
           <Link className="text-link" to="/privacy">Privacy</Link>
           <Link className="text-link" to="/terms">Terms of use</Link>
         </nav>

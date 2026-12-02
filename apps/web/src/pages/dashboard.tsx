@@ -318,7 +318,7 @@ export default function Dashboard() {
                   const riskScore = boundedRiskScore(contract.overallRiskScore);
                   const risk = riskBucket(contract.overallRiskScore);
                   return (
-                    <li className="ledger-row" key={contract.id}>
+                    <li className="ledger-row" key={contract.id} data-risk={completed ? risk : undefined}>
                       <div className="ledger-file">
                         <FileText size={18} aria-hidden="true" />
                         <div className="min-w-0">

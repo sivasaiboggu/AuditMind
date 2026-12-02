@@ -9,6 +9,7 @@ import { PageTransition } from './components/PageTransition';
 import Landing from './pages/landing';
 
 const Login = lazy(() => import('./pages/login'));
+const About = lazy(() => import('./pages/about'));
 const Dashboard = lazy(() => import('./pages/dashboard'));
 const ContractView = lazy(() => import('./pages/contract-view'));
 const Upload = lazy(() => import('./pages/upload'));
@@ -17,6 +18,7 @@ const Legal = lazy(() => import('./pages/legal'));
 
 const routeTitles: Record<string, string> = {
   '/': 'Read a contract',
+  '/about': 'About',
   '/login': 'Sign in',
   '/dashboard': 'Contracts',
   '/upload': 'Upload a contract',
@@ -42,6 +44,7 @@ function AppRoutes() {
         <PageTransition key={pathname}>
           <Routes>
             <Route path="/" element={<Landing />} />
+            <Route path="/about" element={<About />} />
             <Route path="/login" element={<Login />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/contract/:id" element={<ProtectedRoute><ContractView /></ProtectedRoute>} />

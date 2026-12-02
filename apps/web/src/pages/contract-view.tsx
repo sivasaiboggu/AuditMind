@@ -679,7 +679,7 @@ export default function ContractView() {
                     const pressed = compareMode ? compareIds.includes(clause.id) : selectedClause?.id === clause.id;
                     return (
                       <li key={clause.id}>
-                        <button type="button" data-clause={clause.id} aria-pressed={pressed}
+                        <button type="button" data-clause={clause.id} data-risk={clause.riskLevel} aria-pressed={pressed}
                           className="clause-row" onClick={() => compareMode ? toggleCompare(clause) : openFinding(clause, false)}>
                           <span className="clause-number">
                             <span className="sr-only">{compareMode ? (pressed ? 'Remove from comparison: ' : 'Add to comparison: ') : 'Select clause: '}</span>

@@ -54,14 +54,16 @@
   --shadow-1: inset 0 0 0 1px color-mix(in srgb, var(--overlay) 6%, transparent);
   --shadow-2: 0 1px 2px color-mix(in srgb, var(--overlay) 10%, transparent), 0 8px 20px color-mix(in srgb, var(--overlay) 8%, transparent);
   --shadow-3: 0 2px 4px color-mix(in srgb, var(--overlay) 12%, transparent), 0 18px 36px color-mix(in srgb, var(--overlay) 16%, transparent);
-  --radius-control: 8px;
+  --radius-control: 999px;
   --radius-surface: 12px;
   --font-text: 'Libre Franklin Variable', 'Libre Franklin', system-ui, sans-serif;
   --font-display: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   --font-script: 'Caveat Variable', 'Caveat', cursive;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font-document: var(--font-text);
   --type-small: .875rem;
   --type-page: clamp(2.375rem, 5vw, 3.5rem);
+  --type-hero: clamp(2.75rem, 6vw, 5rem);
   --type-section: 1.5rem;
   --type-document: 1rem;
   --measure: 68ch;
