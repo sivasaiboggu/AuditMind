@@ -5,8 +5,7 @@ import path from 'path';
 
 const resolve = createRequire(import.meta.url).resolve;
 const latinFont = normalizePath(resolve('@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2'));
-const displayFont = normalizePath(resolve('@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2'));
-const scriptFont = normalizePath(resolve('@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2'));
+const displayFont = normalizePath(resolve('@fontsource-variable/crimson-pro/files/crimson-pro-latin-wght-normal.woff2'));
 
 export default defineConfig({
   plugins: [react(), {
@@ -15,7 +14,7 @@ export default defineConfig({
       order: 'pre',
       handler(_html, { server }) {
         const hrefFor = (file: string) => server ? `/@fs/${file}` : normalizePath(path.relative(__dirname, file));
-        return [latinFont, displayFont, scriptFont].map((file) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href: hrefFor(file) } }));
+        return [latinFont, displayFont].map((file) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href: hrefFor(file) } }));
       },
     },
   }],

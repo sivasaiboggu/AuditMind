@@ -1,10 +1,17 @@
 import { Link } from 'react-router-dom';
+import { HeroArch } from '../components/HeroArch';
 import { SiteFooter, SiteHeader } from '../components/SiteHeader';
 
 /**
- * About AuditMind, written with the auditmind-brand skill: cream desk,
- * Newsreader title, plain human words, one hard fact, no decoration.
- * Short on purpose: what it does, how a review works, and what it is not.
+ * About AuditMind, written with the auditmind-brand skill: the evidence
+ * desk, deep teal, Crimson Pro titles, plain human words, one hard
+ * fact, the framed arch photograph, no decoration. Short on purpose:
+ * what it does, how a review works, and what it is not.
+ *
+ * Second photograph: a notebook and a laptop on a wooden desk, from
+ * Unsplash under the Unsplash License. Source, curl verified 4 Dec
+ * 2026, HTTP 200, image/jpeg:
+ * https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&h=1000&q=80
  */
 export default function About() {
   return (
@@ -22,6 +29,11 @@ export default function About() {
                 <Link to="/login" className="action action-primary">Start a review</Link>
               </div>
             </div>
+            <HeroArch
+              src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&h=1000&q=80"
+              alt="A notebook and a laptop on a wooden desk"
+              wrapClassName="hero-arch-wrap-small"
+            />
           </section>
         </div>
 
@@ -32,6 +44,8 @@ export default function About() {
             <p className="mt-4">Every decision stays with the agreement, and you can export a Markdown report of the review when you are done.</p>
           </div>
         </section>
+
+        <div className="aurora-divider" aria-hidden="true"><div className="aurora" /></div>
 
         <section className="frame editorial-section" aria-labelledby="about-how">
           <h2 id="about-how" className="section-title">How a review works</h2>

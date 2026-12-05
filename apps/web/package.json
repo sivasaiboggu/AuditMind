@@ -11,13 +11,11 @@
   },
   "dependencies": {
     "@auditmind/shared-types": "*",
-    "@fontsource-variable/caveat": "^5.3.0",
+    "@fontsource-variable/crimson-pro": "^5.3.0",
     "@fontsource-variable/libre-franklin": "^5.3.0",
-    "@fontsource-variable/newsreader": "^5.3.0",
     "@supabase/supabase-js": "^2.49.1",
     "clsx": "^2.1.1",
     "framer-motion": "^14.14.0",
-    "gsap": "^3.15.1",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -25,7 +23,6 @@
     "react-router-dom": "7.18.6",
     "recharts": "^2.13.3",
     "tailwind-merge": "^2.5.5",
-    "three": "^0.187.0",
     "zod": "4.6.7",
     "zustand": "^4.5.5"
   },

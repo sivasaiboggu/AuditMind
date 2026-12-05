@@ -3,7 +3,7 @@
  *
  * Scrolling opens the case file in three beats. First the file parts:
  * the contract sheet slides away and the findings sheet rises. Then the
- * wax seal turns and presses shut. Then a burgundy route draws itself
+ * wax seal turns and presses shut. Then a teal route draws itself
  * across the desk from Upload to Read to Decide, with the seal riding
  * it, and each step lands on its station as the route reaches it.
  *

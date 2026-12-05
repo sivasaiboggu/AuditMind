@@ -47,7 +47,7 @@ export function SiteFooter() {
       <div className="frame flex flex-wrap items-center justify-between gap-4 py-6 text-sm text-text-secondary">
         <div className="grid gap-1">
           <span className="footer-brand">AuditMind</span>
-          <span className="footer-colophon">Set in Newsreader and Libre Franklin</span>
+          <span className="footer-colophon">Set in Crimson Pro and Libre Franklin. Photograph: Unsplash.</span>
         </div>
         <nav className="flex gap-5" aria-label="Site">
           <Link className="text-link" to="/about">About</Link>
