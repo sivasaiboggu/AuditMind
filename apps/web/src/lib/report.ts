@@ -62,6 +62,20 @@ export function buildReportMarkdown(
     '',
   ];
 
+  // Clauses still waiting for a reviewer, riskiest first, so a reader of the
+  // file sees what is unresolved before the full clause text. Omitted when
+  // every clause has a decision, and never lists a clause with an unknown level.
+  const undecided = clauses
+    .filter((clause) => !clause.review && RISK_ORDER.includes(clause.riskLevel))
+    .sort((a, b) => RISK_ORDER.indexOf(a.riskLevel) - RISK_ORDER.indexOf(b.riskLevel));
+  if (undecided.length > 0) {
+    lines.push('## Awaiting a decision', '');
+    for (const clause of undecided) {
+      lines.push(`- ${clause.number ? `${clause.number}: ` : ''}${clause.title} (${clause.riskLevel})`);
+    }
+    lines.push('');
+  }
+
   if (clauses.length === 0) {
     lines.push('No clause results are available for this contract.', '');
   } else {

@@ -130,3 +130,27 @@ it('reports an invalid overall score as unavailable', () => {
     assert.match(md, /^Overall: Unavailable$/m);
   }
 });
+
+describe('awaiting-a-decision list', () => {
+  const decided = { outcome: 'accepted' as const, note: '', updatedAt: '2026-12-06' };
+
+  it('lists undecided clauses riskiest first and skips decided ones', () => {
+    const md = buildReportMarkdown(contract, [
+      clause({ id: 'a', number: '1.1', title: 'Term', riskLevel: 'low' }),
+      clause({ id: 'b', number: '4.2', title: 'Indemnification', riskLevel: 'critical' }),
+      clause({ id: 'c', number: '5', title: 'Fees', riskLevel: 'high', review: decided }),
+    ]);
+    assert.match(md, /## Awaiting a decision\n\n- 4\.2: Indemnification \(critical\)\n- 1\.1: Term \(low\)\n/);
+    assert.doesNotMatch(md, /- 5: Fees/);
+  });
+
+  it('is omitted when every clause has a decision or there are no clauses', () => {
+    assert.doesNotMatch(buildReportMarkdown(contract, [clause({ review: decided })]), /Awaiting a decision/);
+    assert.doesNotMatch(buildReportMarkdown(contract, []), /Awaiting a decision/);
+  });
+
+  it('never lists a clause whose risk level is unexpected', () => {
+    const md = buildReportMarkdown(contract, [clause({ riskLevel: 'toString' as RiskLevel })]);
+    assert.doesNotMatch(md, /Awaiting a decision/);
+  });
+});
