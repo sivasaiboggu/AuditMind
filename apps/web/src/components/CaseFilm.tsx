@@ -9,8 +9,8 @@ import { chapterLanded, filmPoseAt, type FilmPose } from '../lib/case-film';
  * arithmetic, never a CSS transition on a property the scroll writes.
  *
  * The case file opens as you scroll. First the file parts: the contract
- * sheet slides away and the findings sheet rises. Then the teal seal
- * turns and presses shut and its ring closes. Then a teal route draws
+ * sheet slides away and the findings sheet rises. Then the rust seal
+ * turns and presses shut and its ring closes. Then an ink route draws
  * itself across the desk from Upload to Read to Decide, with the seal
  * riding it, and each step lands on its station as the route reaches it.
  *
@@ -200,7 +200,7 @@ export function CaseFilm() {
               <span className="film-line film-line-marked" />
               <span className="film-line film-line-short" />
             </div>
-            <div ref={sealRef} className="film-seal" role="img" aria-label="A deep teal seal with a check mark">
+            <div ref={sealRef} className="film-seal" role="img" aria-label="A rust seal with a check mark">
               <svg viewBox="0 0 120 120" aria-hidden="true">
                 <circle ref={ringRef} cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" strokeWidth="2" opacity="0" />
                 <circle cx="60" cy="60" r="44" fill="var(--accent)" />

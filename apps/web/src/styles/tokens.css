@@ -1,44 +1,46 @@
-/* Hallmark · The evidence desk · Cream paper, dark ink, one deep teal. */
-/* Critique: Lead with contracts and align each score with its source. */
+/* Hallmark · Terrazzo, dealt 3/3, draw 295fd2 · off-white paper, ink, one rust signal · Syne 700 heads, Onest body, JetBrains Mono codes · genre modern-minimal */
+/* Critique: Lead with the file itself and align each score with its source. */
+/* Waive: none. */
 /* The foundation values are mirrored in tokens.json. */
 :root {
   color-scheme: light;
-  --dark-bg-desk: #1c2424;
-  --dark-accent: #7fbfc3;
+  --dark-bg-desk: #171410;
+  --dark-accent: #df7752;
   --dark-risk-critical: #e8a49b;
   --dark-risk-high: #efc08d;
   --dark-risk-medium: #dcc982;
   --dark-risk-low: #a9d3ae;
-  --neutral-1: #ffffff;
-  --neutral-2: #f7f3ee;
-  --neutral-3: #e5e0d8;
-  --neutral-4: #b4aa9c;
-  --neutral-5: #9a9186;
+  --neutral-1: #fefdfb;
+  --neutral-2: #f5f1eb;
+  --neutral-3: #e9e4dc;
+  --neutral-4: #dbd5cc;
+  --neutral-5: #c5c0b8;
   --neutral-6: #8a8177;
-  --neutral-7: #6b6560;
-  --neutral-8: #57504a;
-  --neutral-9: #453f39;
-  --neutral-10: #322c28;
-  --neutral-11: #262220;
-  --neutral-12: #1e1c1a;
-  --bg-base: var(--neutral-1);
+  --neutral-7: #5c5753;
+  --neutral-8: #292624;
+  --neutral-9: #1a1715;
+  --neutral-10: #12100e;
+  --neutral-11: #0f0d0b;
+  --neutral-12: #0f0d0b;
+  --bg-base: var(--neutral-2);
   --bg-panel: var(--neutral-1);
-  --bg-hover: var(--neutral-2);
-  --bg-desk: var(--neutral-2);
-  --bg-sepia: #efe6d6;
-  --bg-footer: #155e63;
-  --on-footer: #ffffff;
-  --rule: var(--neutral-3);
-  --control: var(--neutral-5);
+  --bg-hover: var(--neutral-3);
+  --bg-desk: var(--neutral-3);
+  --bg-sepia: var(--neutral-4);
+  --bg-footer: var(--neutral-12);
+  --on-footer: #f5f1eb;
+  --rule: var(--neutral-5);
+  --rule-strong: var(--neutral-12);
+  --control: var(--neutral-6);
   --text-primary: var(--neutral-12);
   --text-secondary: var(--neutral-8);
   --text-muted: var(--neutral-7);
   --overlay: var(--neutral-12);
-  --accent: #155e63;
-  --accent-deep: #0e4a4e;
-  --accent-soft: #d9e9e9;
+  --accent: #b14420;
+  --accent-deep: #8f3413;
+  --accent-soft: #f6dbcf;
   --on-accent: #ffffff;
-  --ring: var(--accent);
+  --ring: #aa3606;
   --selection: color-mix(in srgb, var(--accent) 8%, var(--bg-panel));
   --risk-critical: #7c2d2d;
   --risk-high: #96551a;
@@ -56,17 +58,17 @@
   --s-20: 80px;
   --s-24: 96px;
   --shadow-1: inset 0 0 0 1px color-mix(in srgb, var(--overlay) 6%, transparent);
-  --shadow-2: 0 1px 2px color-mix(in srgb, var(--overlay) 10%, transparent), 0 8px 20px color-mix(in srgb, var(--overlay) 8%, transparent);
-  --shadow-3: 0 2px 4px color-mix(in srgb, var(--overlay) 12%, transparent), 0 18px 36px color-mix(in srgb, var(--overlay) 16%, transparent);
-  --radius-control: 8px;
-  --radius-surface: 8px;
-  --font-text: 'Libre Franklin Variable', 'Libre Franklin', system-ui, sans-serif;
-  --font-display: 'Crimson Pro Variable', 'Crimson Pro', Georgia, serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --shadow-2: 14px 14px 0 var(--bg-sepia);
+  --shadow-3: 14px 14px 0 var(--text-primary);
+  --radius-control: 0;
+  --radius-surface: 0;
+  --font-text: 'Onest Variable', 'Onest', system-ui, sans-serif;
+  --font-display: 'Syne Variable', 'Syne', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font-document: var(--font-text);
   --type-small: .875rem;
   --type-page: clamp(2.375rem, 5vw, 3.5rem);
-  --type-hero: clamp(2.75rem, 6vw, 5rem);
+  --type-hero: clamp(2.5rem, 5.5vw, 4.5rem);
   --type-section: 1.5rem;
   --type-document: 1rem;
   --measure: 68ch;
@@ -80,24 +82,28 @@
 }
 .dark {
   color-scheme: dark;
-  --bg-base: #1e1c1a;
-  --bg-panel: #262220;
-  --bg-hover: #322c28;
+  --bg-base: #0b0907;
+  --bg-panel: #171410;
+  --bg-hover: #211c17;
   --bg-desk: var(--dark-bg-desk);
   --bg-sepia: #2a241f;
-  --bg-footer: #2a241f;
+  --bg-footer: #0b0907;
   --on-footer: #f5f1ea;
   --rule: #3a332e;
+  --rule-strong: #f5f1ea;
   --control: #8a8177;
   --text-primary: #f5f1ea;
   --text-secondary: #d8d0c4;
   --text-muted: #b3a99c;
   --accent: var(--dark-accent);
-  --accent-deep: #5d9296;
-  --accent-soft: #243a3b;
-  --on-accent: #1e1c1a;
+  --accent-deep: #e88a63;
+  --accent-soft: #3a241a;
+  --ring: var(--dark-accent);
+  --on-accent: #0b0907;
   --risk-critical: var(--dark-risk-critical);
   --risk-high: var(--dark-risk-high);
   --risk-medium: var(--dark-risk-medium);
   --risk-low: var(--dark-risk-low);
+  --shadow-2: 14px 14px 0 var(--bg-base);
+  --shadow-3: 14px 14px 0 var(--text-primary);
 }

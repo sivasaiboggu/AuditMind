@@ -1,3 +1,6 @@
+/* Hallmark · Terrazzo, dealt 3/3, draw 295fd2 · off-white paper, ink, one rust signal · Syne 700 heads, Onest body, JetBrains Mono codes · genre modern-minimal */
+/* Critique: Lead with the file itself and align each score with its source. */
+/* Waive: 3 - the 3px left risk spine on ledger, clause and contract rows is the product's risk-at-a-glance marker, kept deliberately. Impeccable side-tab, same reason. */
 @import './styles/tokens.css';
 
 @tailwind base;
@@ -5,6 +8,7 @@
 @tailwind utilities;
 
 @layer base {
+  html, body { overflow-x: clip; }
   html { scroll-padding-top: 1rem; }
   body { @apply bg-background-base text-text-primary font-sans antialiased; font-size: 1rem; line-height: 1.6; }
   ::selection { color: var(--on-accent); background: var(--accent); }
@@ -36,45 +40,49 @@
   .workspace-width { width: min(100% - 2 * var(--gutter), 90rem); }
   .page-stack { display: grid; gap: var(--s-8); padding-block: var(--s-8) var(--s-16); }
   .display-lg {
-    font: 500 var(--type-page)/1.05 var(--font-display);
-    letter-spacing: -.02em;
+    font: 700 var(--type-page)/1.0 var(--font-display);
+    letter-spacing: -.025em;
   }
-  /* The centred hero headline: fluid, one line of thought per line. */
+  /* The poster hero headline: Syne 700, sentence case, one line of
+     thought per line. Still by default: no word rise in this direction. */
   .display-hero {
-    font: 500 var(--type-hero)/1.02 var(--font-display);
-    letter-spacing: -.03em;
+    font: 700 var(--type-hero)/1.0 var(--font-display);
+    letter-spacing: -.025em;
     text-wrap: balance;
   }
-  /* A mono readout pill: the one small label that says what the page is. */
+  /* A plain label that says what the page is: Onest 500, sentence case,
+     never tracked capitals. */
   .news-pill {
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
-    padding: 6px 14px;
+    padding: 8px 12px;
     border: 1px solid var(--control);
     border-radius: var(--radius-control);
     background: var(--bg-panel);
     color: var(--text-secondary);
-    font: 500 .75rem/1.4 var(--font-mono);
-    letter-spacing: .14em;
-    text-transform: uppercase;
+    font: 500 .8125rem/1.4 var(--font-text);
   }
   .page-title {
-    font: 500 var(--type-page)/1.1 var(--font-display);
-    letter-spacing: -.02em;
+    font: 700 var(--type-page)/1.0 var(--font-display);
+    letter-spacing: -.025em;
   }
   .section-title {
-    font: 600 var(--type-section)/1.2 var(--font-text);
-    letter-spacing: -.01em;
+    font: 700 var(--type-section)/1.1 var(--font-display);
+    letter-spacing: -.025em;
   }
   .reading { max-width: var(--measure); font-size: 1rem; line-height: 1.7; }
   .lede { max-width: 52ch; font-size: 1rem; line-height: 1.6; color: var(--text-secondary); }
   .supporting-text { font-size: var(--type-small); line-height: 1.5; color: var(--text-muted); }
   .tnum { font-variant-numeric: tabular-nums; }
+  /* A code or measure: JetBrains Mono 500, the size of the text beside
+     it, never a label or a head. */
+  .code { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
   .sheet {
     background: var(--bg-panel);
-    border: 1px solid var(--rule);
+    border: 2px solid var(--text-primary);
     border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-2);
   }
   .margin-note {
     padding: var(--s-3) var(--s-4);
@@ -86,8 +94,8 @@
     width: 100%;
     min-height: var(--target);
     padding: var(--s-2) var(--s-3);
-    border: 1px solid var(--control);
-    border-radius: 8px;
+    border: 1px solid var(--text-primary);
+    border-radius: 0;
     background: var(--bg-panel);
     color: var(--text-primary);
     font-size: 1rem;
@@ -106,15 +114,15 @@
   .kbd {
     padding: 0 var(--s-1);
     border: 1px solid var(--rule);
-    border-radius: 4px;
+    border-radius: 0;
     background: var(--bg-panel);
     color: var(--text-secondary);
     font: 600 .6875rem/1.5 var(--font-text);
   }
   .evidence-mark { font-weight: 600; color: var(--text-primary); text-decoration: underline 2px var(--accent); text-underline-offset: .22em; background-color: color-mix(in srgb, var(--accent) 7%, transparent); animation: mark-in 600ms var(--ease-out); }
   @keyframes mark-in { from { background-color: color-mix(in srgb, var(--accent) 16%, transparent); } to { background-color: color-mix(in srgb, var(--accent) 7%, transparent); } }
-  /* The evidence room: exhibit numbers in the seal color, drawer panels. */
-  .clause-number { font-family: var(--font-text); font-size: .8125rem; font-weight: 600; letter-spacing: .01em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  /* The evidence room: clause codes in the signal color, drawer panels. */
+  .clause-number { font-family: var(--font-mono); font-size: .8125rem; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
   .progress-ring { transform: rotate(-90deg); }
   .progress-ring circle { transition: stroke-dashoffset 400ms var(--ease-out); }
 }
@@ -136,11 +144,11 @@
 
 @layer components {
   .site-header { border-color: var(--rule); border-bottom: 3px double var(--rule); background: var(--bg-panel); }
-  /* Deep teal footer ground, double rule, the name set large in the display serif. */
+  /* Ink footer ground, double rule, the name set large in Syne. */
   .site-footer { background: var(--bg-footer); border-top: 3px double var(--rule); color: var(--on-footer); }
   .site-footer .text-text-secondary { color: var(--on-footer); }
   .site-footer .text-link { color: var(--on-footer); }
-  .footer-brand { font: 500 2rem/1.1 var(--font-display); letter-spacing: -.02em; color: var(--on-footer); }
+  .footer-brand { font: 700 2rem/1.0 var(--font-display); letter-spacing: -.025em; color: var(--on-footer); }
   .footer-colophon { font-size: var(--type-small); line-height: 1.5; color: color-mix(in srgb, var(--on-footer) 75%, transparent); }
   .action {
     display: inline-flex;
@@ -158,9 +166,11 @@
   }
   .action:active:not(:disabled, :focus-visible), button:active:not(:disabled, :focus-visible) { transform: scale(.97); }
   .action > svg { flex-shrink: 0; }
-  .action-primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
-  .action-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--on-accent)); }
-  .action-outline { border-color: var(--control); }
+  /* Controls are ink: the primary is an ink fill with paper text, the
+     outline is a 2px inset ink rule. Both square, Onest 500. */
+  .action-primary { color: var(--bg-panel); background: var(--text-primary); border-color: var(--text-primary); }
+  .action-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--text-primary) 88%, var(--bg-panel)); }
+  .action-outline { border-color: transparent; box-shadow: inset 0 0 0 2px var(--text-primary); }
   .action-outline:hover:not(:disabled), .action-ghost:hover:not(:disabled), .icon-control:hover:not(:disabled) { background: var(--bg-hover); }
   .action-danger { border-color: var(--risk-critical); color: var(--risk-critical); }
   .action-danger:hover:not(:disabled) { background: var(--bg-hover); }
@@ -190,118 +200,57 @@
   }
 }
 
-/* The landing headline rises one word at a time out of a mask, in the
-   one easing curve. Six words, 50ms apart, 400ms each. Under reduced
-   motion the gate in the base layer collapses the rise to its end state. */
-.hero-word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
-.hero-word { display: inline-block; transform: translateY(110%); animation: word-rise 400ms var(--ease-out) both; }
-.hero-word.word-1 { animation-delay: 0ms; }
-.hero-word.word-2 { animation-delay: 50ms; }
-.hero-word.word-3 { animation-delay: 100ms; }
-.hero-word.word-4 { animation-delay: 150ms; }
-.hero-word.word-5 { animation-delay: 200ms; }
-.hero-word.word-6 { animation-delay: 250ms; }
-@keyframes word-rise { from { transform: translateY(110%); } to { transform: translateY(0); } }
-/* The landing hero sits on the cream desk ground. The headline is
-   centred over the desk, the arch photo sits below it with the aurora
-   behind it, and the sample finding rises below as the product's own
-   window. */
+/* The landing hero sits on the paper ground. Poster posture: the
+   headline block on the left, the evidence file on the ledge at the
+   right, the sample finding below as the product's own window. Still
+   by default: the headline renders plain, only the seal stamps in. */
 .landing-ground { position: relative; background: var(--bg-desk); border-bottom: 1px solid var(--rule); overflow: hidden; }
-/* Silk aurora, hand built in plain CSS in the direction of the UX Pilot
-   Gradient Studio lab (layered teal mesh, soft blur, slow drift). It
-   sits behind the hero arch and in the divider bands only, never behind
-   headline text, so the headline stays the loudest thing on the desk.
-   The exact lab export would need a free UX Pilot account; this layer
-   is the same direction, written by hand. */
-.aurora {
-  position: absolute;
-  inset: -12% -18%;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  background:
-    radial-gradient(58% 62% at 22% 30%, color-mix(in srgb, var(--accent) 55%, transparent) 0%, transparent 70%),
-    radial-gradient(52% 58% at 78% 24%, #2a8a8f 0%, transparent 68%),
-    radial-gradient(64% 70% at 58% 82%, var(--accent-deep) 0%, transparent 72%),
-    radial-gradient(38% 44% at 84% 74%, #7fbfc3 0%, transparent 70%),
-    linear-gradient(112deg, var(--accent-soft), #eef4f2 55%, var(--accent-soft));
+/* A ruled divider band between landing sections: paper ground, 2px ink
+   rules top and bottom, no wash, no drift. */
+.rule-divider {
+  height: 3.5rem;
+  background: var(--bg-desk);
+  border-block: 2px solid var(--text-primary);
 }
-.aurora::before,
-.aurora::after {
-  content: "";
-  position: absolute;
-  inset: -30%;
-  background:
-    radial-gradient(42% 46% at 30% 42%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 70%),
-    radial-gradient(36% 40% at 70% 58%, #2a8a8f 0%, transparent 70%);
-  filter: blur(48px);
-  animation: aurora-drift 36s var(--ease-out) infinite alternate;
-}
-.aurora::after {
-  animation-duration: 48s;
-  animation-direction: alternate-reverse;
-  opacity: .7;
-}
-@keyframes aurora-drift {
-  from { transform: translate3d(-3%, -2%, 0) scale(1); }
-  to { transform: translate3d(3%, 2%, 0) scale(1.08); }
-}
-/* A divider band of the same aurora between landing sections. */
-.aurora-divider {
-  position: relative;
-  height: 7rem;
-  overflow: hidden;
-  border-block: 1px solid var(--rule);
-}
-.aurora-divider .aurora { inset: -60% -10%; }
-.aurora-divider .aurora::before,
-.aurora-divider .aurora::after { animation-duration: 44s; }
 .landing-ground .landing-masthead { position: relative; }
-/* The hero owns the first screen, centred: pill, headline, lede,
-   actions, one hard fact, then the arch photo and the sample window. */
+/* The hero owns the first screen, left aligned: pill, headline, lede,
+   actions, one hard fact, then the evidence file and the sample window. */
 .landing-masthead {
   display: grid;
-  gap: var(--s-5);
-  justify-items: center;
-  text-align: center;
+  gap: var(--s-8);
+  justify-items: start;
+  text-align: start;
   padding-block: var(--s-12) var(--s-10);
 }
-/* The framed arch: a real photograph of a desk with papers, framed in
-   a round arch with a deep teal ground behind it, so the frame holds
-   even if the photograph fails to load. The aurora drifts behind the
-   frame. The photograph credit sits in the footer, not under the image. */
-.hero-arch-wrap { position: relative; width: min(100%, 34rem); margin-top: var(--s-4); }
-.hero-arch-wrap-small { position: relative; width: min(100%, 22rem); margin-top: var(--s-4); }
-.hero-arch-wrap-small .aurora { inset: 0 -22% -8% -22%; border-radius: 999px; }
-.hero-arch-wrap .aurora { inset: 0 -22% -8% -22%; border-radius: 999px; }
-.hero-arch {
-  position: relative;
-  z-index: 1;
+/* The evidence file: a real photograph of a desk with papers, flat-on
+   in a square plate card ruled in ink over a hard offset, with the
+   clauses listed below it as a specification sheet. The card holds on
+   an ink ground if the photograph fails to load. The photograph credit
+   sits in the footer, not under the image. */
+.evidence-file-wrap { width: min(100%, 30rem); justify-self: stretch; }
+.evidence-file-wrap-small { width: min(100%, 24rem); justify-self: stretch; }
+.evidence-file {
   margin: 0;
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  border: 1px solid var(--text-primary);
-  border-radius: 999px 999px var(--radius-surface) var(--radius-surface);
-  background: var(--accent);
+  background: var(--bg-panel);
+  border: 2px solid var(--text-primary);
   box-shadow: var(--shadow-2);
 }
-.hero-arch img {
+.evidence-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--text-primary);
+  border-bottom: 2px solid var(--text-primary);
+}
+.evidence-photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 38%;
-  background: var(--accent);
+  background: var(--text-primary);
 }
-.hero-arch-frame {
-  position: absolute;
-  inset: 10px;
-  z-index: 2;
-  pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--on-accent) 65%, transparent);
-  border-radius: 999px 999px 4px 4px;
-}
-.hero-arch-seal {
+.evidence-seal {
   position: absolute;
   z-index: 3;
   right: var(--s-4);
@@ -318,35 +267,63 @@
   animation: seal-stamp 240ms var(--ease-out) 650ms both;
 }
 @keyframes seal-stamp { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.landing-intro { display: grid; justify-items: center; gap: var(--s-4); text-align: center; }
-.landing-lede { margin-inline: auto; font-size: 1.125rem; }
-.landing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
+.evidence-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--type-small);
+  color: var(--text-secondary);
+}
+.evidence-caption .code { color: var(--text-primary); }
+/* The specification sheet: one row per clause, code in mono, name in
+   Onest 500, risk word in rust on the row that needs the closest look. */
+.evidence-spec { display: grid; }
+.evidence-spec li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-2) var(--s-4);
+  align-items: baseline;
+  padding: var(--s-3) var(--s-4);
+}
+.evidence-spec li + li { border-top: 1px solid var(--rule); }
+.evidence-spec li[data-risk='critical'] { background: var(--accent-soft); }
+.evidence-spec li[data-risk='critical'] .code { color: var(--accent); }
+.evidence-spec-name { font-weight: 500; }
+.evidence-spec-risk { color: var(--text-secondary); font-size: var(--type-small); }
+.evidence-spec li[data-risk='critical'] .evidence-spec-risk { color: var(--accent); font-weight: 600; }
+.landing-intro { display: grid; justify-items: start; gap: var(--s-4); text-align: start; }
+.landing-lede { font-size: 1.125rem; }
+.landing-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--s-2); }
 /* The sample finding as the product's own window: a white sheet with a
-   window bar, square corners on purpose, because it is a sheet of paper
-   on the desk, not a card. */
+   window bar, square corners on purpose, ruled in ink over a hard
+   offset, because it is a sheet of paper on the desk, not a card. */
 .hero-window {
   width: min(100%, 56rem);
   margin-top: var(--s-6);
   background: var(--bg-panel);
-  border: 1px solid var(--rule);
+  border: 2px solid var(--text-primary);
   border-radius: var(--radius-surface);
   box-shadow: var(--shadow-2);
+  color: var(--text-primary);
   text-align: start;
 }
-.hero-window-bar {
+.hero-file-bar {
   display: flex;
   align-items: center;
   gap: var(--s-2);
   padding: var(--s-3) var(--s-4);
   border-bottom: 1px solid var(--rule);
   background: var(--bg-desk);
+  color: var(--text-primary);
 }
-.hero-window-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--control); background: var(--bg-panel); }
 .hero-window-file { display: inline-flex; align-items: center; gap: var(--s-2); min-width: 0; margin-inline: auto var(--s-2); font-weight: 600; }
 .hero-window-body { display: grid; min-width: 0; }
 /* The window's tabs sit in a row under the bar on a phone, and in a
    left rail beside the reading on a wide desk. The pressed tab carries
-   the teal file number. */
+   the rust file number. */
 .sample-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
 .sample-tabs button {
   display: grid;
@@ -405,7 +382,7 @@
   padding-block: var(--s-12);
 }
 .film-chapters { display: grid; gap: var(--s-5); align-content: center; justify-items: start; min-width: 0; }
-.film-title { font: 500 var(--type-page)/1.05 var(--font-display); letter-spacing: -.02em; }
+.film-title { font: 700 var(--type-page)/1.0 var(--font-display); letter-spacing: -.025em; }
 .film-steps { display: grid; width: 100%; }
 .film-steps li {
   display: grid;
@@ -420,16 +397,17 @@
 .film-stage { display: grid; gap: var(--s-2); min-width: 0; align-content: center; }
 .film-layers { position: relative; aspect-ratio: 1 / 1; max-height: 26rem; width: 100%; margin-inline: auto; }
 /* Two sheets on the desk: the contract sheet slides away as the scroll
-   opens the file, the findings sheet rises under the seal. */
+   opens the file, the findings sheet rises under the seal. Both are
+   white plates ruled in ink over a hard offset. */
 .film-sheet {
   position: absolute;
   display: grid;
-  gap: 10px;
+  gap: 12px;
   align-content: start;
   width: 62%;
   padding: var(--s-4);
   background: var(--bg-panel);
-  border: 1px solid var(--rule);
+  border: 2px solid var(--text-primary);
   border-radius: var(--radius-surface);
   box-shadow: var(--shadow-2);
   will-change: transform, opacity;
@@ -437,7 +415,7 @@
 .film-contract { top: 4%; left: 0; transform: rotate(-1.5deg); }
 .film-findings { right: 0; bottom: 6%; width: 58%; border-top: 3px double var(--rule); transform: rotate(1deg); }
 .film-sheet-title { font-weight: 600; }
-.film-sheet-risk { color: var(--risk-critical); font: 500 .75rem/1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.film-sheet-risk { color: var(--risk-critical); font: 500 .8125rem/1.4 var(--font-text); }
 .film-line { display: block; height: 6px; background: var(--rule); border-radius: 3px; }
 .film-line-marked { background: color-mix(in srgb, var(--accent) 45%, var(--bg-panel)); }
 .film-line-short { width: 55%; }
@@ -446,7 +424,7 @@
 .film-seal { position: absolute; left: 50%; top: 50%; z-index: 2; width: 9rem; height: 9rem; margin: -4.5rem 0 0 -4.5rem; will-change: transform; }
 .film-seal svg { display: block; width: 100%; height: 100%; }
 /* The route draws itself across the foot of the stage: a dashed guide
-   under it, the teal line over it, one dot riding the line. The
+   under it, the ink line over it, one dot riding the line. The
    station labels sit in HTML under the route, lined up with the
    stations, so they are never clipped by the SVG edge. */
 .film-route { display: block; width: 100%; height: auto; }
@@ -456,9 +434,7 @@
   top: 0;
   transform: translateX(-50%);
   color: var(--text-muted);
-  font: 500 .75rem/1.4 var(--font-mono);
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  font: 500 .8125rem/1.4 var(--font-text);
   white-space: nowrap;
 }
 /* The apron: a solid block of the next section's ground, so the pinned
@@ -468,7 +444,7 @@
    spine on the left edge. */
 .sample-ledger { display: grid; gap: var(--s-8); padding-block: var(--s-12); }
 .sample-ledger-head { display: grid; gap: var(--s-4); justify-items: start; max-width: 52rem; }
-.sample-ledger-title { font: 500 var(--type-page)/1.05 var(--font-display); letter-spacing: -.02em; }
+.sample-ledger-title { font: 700 var(--type-page)/1.0 var(--font-display); letter-spacing: -.025em; }
 .sample-ledger-rows { display: grid; border-top: 1px solid var(--rule); }
 .sample-ledger-row {
   display: grid;
@@ -484,22 +460,22 @@
 .sample-ledger-row[data-risk='high'] { border-inline-start-color: var(--risk-high); }
 .sample-ledger-row[data-risk='medium'] { border-inline-start-color: var(--risk-medium); }
 .sample-ledger-row[data-risk='low'] { border-inline-start-color: var(--risk-low); }
-.sample-ledger-risk { font: 500 .75rem/1.6 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-secondary); padding-top: 2px; }
+.sample-ledger-risk { font: 500 .8125rem/1.6 var(--font-text); color: var(--text-secondary); padding-top: 2px; }
 @media (min-width: 900px) {
   .case-film { height: 320vh; }
   .film-pin { position: sticky; top: 0; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--s-12); align-items: center; min-height: 100svh; }
   .film-layers { max-height: none; }
   .film-stage { height: 100%; }
 }
-/* Each step carries its file number, set large in the display serif. */
-.step-number { font: 500 1.75rem/1.1 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+/* Each step carries its file number, set large in Syne. */
+.step-number { font: 700 1.75rem/1.0 var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
 .step-list li:first-child { padding-top: 0; }
 .step-list li:last-child { padding-bottom: 0; border-bottom: 0; }
 .last-editorial { margin-bottom: var(--s-8); }
 /* Three features as numbered rows, not identical cards: each row
    carries its file number large in the display serif, like the steps. */
 .section-intro { display: grid; gap: var(--s-4); justify-items: start; max-width: 52rem; }
-.section-intro .section-title { font: 500 var(--type-page)/1.05 var(--font-display); letter-spacing: -.02em; }
+.section-intro .section-title { font: 700 var(--type-page)/1.0 var(--font-display); letter-spacing: -.025em; }
 .feature-list { display: grid; border-top: 1px solid var(--rule); }
 .feature-list li {
   display: grid;
@@ -518,16 +494,15 @@
 .faq-list summary::after { content: "+"; flex: none; color: var(--accent); font-size: 1.25rem; font-weight: 400; transition: transform var(--motion-fast) var(--ease-out); }
 .faq-list details[open] summary::after { transform: rotate(45deg); }
 .faq-list .reading { padding-bottom: var(--s-4); }
-/* The closing call: deep teal ground, the aurora drifting behind it,
-   one action and one plain line. */
-.closing-cta { position: relative; overflow: hidden; background: var(--accent); color: var(--on-accent); }
-.closing-cta .aurora { inset: -70% -10%; opacity: .9; }
+/* The closing call: an ink band, one action and one plain line. The
+   primary on the band is plate with ink text. */
+.closing-cta { position: relative; overflow: hidden; background: var(--text-primary); color: var(--bg-panel); }
 .closing-cta-inner { position: relative; z-index: 1; display: grid; gap: var(--s-4); justify-items: center; text-align: center; padding-block: var(--s-16); }
-.closing-cta-inner h2 { font: 500 var(--type-page)/1.05 var(--font-display); letter-spacing: -.02em; }
-.closing-cta-inner .lede { color: color-mix(in srgb, var(--on-accent) 85%, transparent); }
-.closing-cta-inner .supporting-text { color: color-mix(in srgb, var(--on-accent) 75%, transparent); }
-.closing-cta .action-primary { background: var(--on-accent); color: var(--accent); border-color: var(--on-accent); }
-.closing-cta .action-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--on-accent) 88%, var(--accent)); }
+.closing-cta-inner h2 { font: 700 var(--type-page)/1.0 var(--font-display); letter-spacing: -.025em; }
+.closing-cta-inner .lede { color: color-mix(in srgb, var(--bg-panel) 85%, transparent); }
+.closing-cta-inner .supporting-text { color: color-mix(in srgb, var(--bg-panel) 75%, transparent); }
+.closing-cta .action-primary { background: var(--bg-panel); color: var(--text-primary); border-color: var(--bg-panel); box-shadow: none; }
+.closing-cta .action-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--bg-panel) 88%, var(--text-primary)); }
 @media (min-width: 640px) {
   .hero-window-body { grid-template-columns: minmax(12rem, .8fr) minmax(0, 3fr); }
   .sample-tabs { flex-direction: column; flex-wrap: nowrap; border-bottom: 0; border-inline-end: 1px solid var(--rule); }
@@ -536,7 +511,9 @@
   .editorial-section { grid-template-columns: 1fr 1.6fr; gap: var(--s-12); padding-block: var(--s-10); }
 }
 @media (min-width: 900px) {
-  .landing-masthead { padding-block: var(--s-16) var(--s-12); }
+  .landing-masthead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--s-12); padding-block: var(--s-16) var(--s-12); }
+  .landing-masthead .hero-window { grid-column: 1 / -1; margin-top: var(--s-4); }
+  .landing-masthead .evidence-file-wrap, .landing-masthead .evidence-file-wrap-small { justify-self: end; }
   .sample-reading { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
   .sample-paper { padding: var(--s-8); }
   .sample-evidence { border-top: 0; border-inline-start: 1px solid var(--rule); }
@@ -622,7 +599,7 @@ a.ledger-name:hover { text-decoration-color: var(--accent); }
 
 .review-main { display: grid; gap: var(--s-6); padding-block: var(--s-6) var(--s-12); }
 .review-layout { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
-.clause-index { min-width: 0; border-radius: var(--radius-surface); border: 1px solid var(--rule); background: var(--bg-desk); }
+.clause-index { min-width: 0; border-radius: var(--radius-surface); border: 2px solid var(--text-primary); background: var(--bg-desk); }
 .clause-index-scroll { overflow: auto; max-height: 12rem; }
 .clause-row {
   position: relative;
@@ -640,7 +617,7 @@ a.ledger-name:hover { text-decoration-color: var(--accent); }
 .clause-row:hover, .clause-row[aria-pressed='true'] { background: var(--bg-hover); }
 .clause-row[aria-pressed='true'] { background: var(--selection); }
 .clause-row-name { grid-column: 1; display: flex; align-items: baseline; gap: 4px; color: var(--text-primary); font-weight: 600; overflow-wrap: anywhere; }
-.clause-keys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; border-top: 1px solid var(--rule); padding: 12px; }
+.clause-keys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; border-top: 1px solid var(--rule); padding: 12px; }
 .review-jump { color: var(--accent); display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
 .review-pane { min-width: 0; align-self: stretch; }
 .review-tabs { border-radius: var(--radius-surface) var(--radius-surface) 0 0; display: flex; align-items: stretch; flex-wrap: wrap; gap: 4px 16px; padding-inline: var(--s-4); border-bottom: 1px solid var(--rule); }
@@ -716,11 +693,12 @@ a.ledger-name:hover { text-decoration-color: var(--accent); }
 .decision-note { resize: vertical; }
 .decision-status:empty { display: none; }
 .decision-saved { display: inline-flex; align-items: center; gap: var(--s-1); font-size: .8125rem; color: var(--accent); }
-/* A saved decision is stamped on the file: bordered, upper case, tilted two degrees. */
-.decision-panel .decision-saved { border: 2px solid var(--accent); border-radius: 4px; padding: 4px 10px; font: 600 .75rem/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-2deg); }
-/* The finding's risk figure is set as an evidence number, large in the display serif. */
+/* A saved decision is stamped on the file: bordered, tilted two
+   degrees, sentence case in mono. */
+.decision-panel .decision-saved { border: 2px solid var(--accent); border-radius: 0; padding: 4px 12px; font: 500 .8125rem/1.4 var(--font-mono); transform: rotate(-2deg); }
+/* The finding's risk figure is set as an evidence number, large in Syne. */
 .review-score { align-items: baseline; }
-.review-score strong { font: 500 2.25rem/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.review-score strong { font: 700 2.25rem/1 var(--font-display); letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 /* Clause rows carry their risk on the left edge, so the index reads at a glance. */
 .clause-row[data-risk='critical'] { box-shadow: inset 3px 0 0 var(--risk-critical); }
 .clause-row[data-risk='high'] { box-shadow: inset 3px 0 0 var(--risk-high); }
@@ -731,7 +709,7 @@ a.ledger-name:hover { text-decoration-color: var(--accent); }
 .ledger-row[data-risk='high'] { box-shadow: inset 3px 0 0 var(--risk-high); }
 .ledger-row[data-risk='medium'] { box-shadow: inset 3px 0 0 var(--risk-medium); }
 .ledger-row[data-risk='low'] { box-shadow: inset 3px 0 0 var(--risk-low); }
-.ledger-score strong { font: 500 1.75rem/1 var(--font-display); letter-spacing: -.01em; }
+.ledger-score strong { font: 700 1.75rem/1 var(--font-display); letter-spacing: -.025em; }
 .finding-navigation { display: flex; flex-wrap: wrap; gap: var(--s-2); padding-block-start: var(--s-3); border-top: 1px solid var(--rule); }
 .document-sections { min-width: 0; background: var(--bg-desk); color: var(--text-primary); }
 .document-sections li { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-4); scroll-margin-top: var(--s-4); }
@@ -757,9 +735,8 @@ summary { min-height: var(--target); align-content: center; cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) {
   .action:active:not(:disabled, :focus-visible), button:active:not(:disabled, :focus-visible) { transform: none; }
-  /* The aurora holds still and the seal arrives already pressed. */
-  .aurora::before, .aurora::after { animation: none; }
-  .hero-arch-seal { animation: none; }
+  /* The seal arrives already pressed. */
+  .evidence-seal { animation: none; }
 }
 
 :where(.text-link, .entry-lead > a) { display: inline-flex; align-items: center; min-height: var(--target); }
@@ -784,7 +761,7 @@ summary { min-height: var(--target); align-content: center; cursor: pointer; }
 .ledger-aside { padding: var(--s-6); }
 .ledger-aside > section + section { border-block-start: 1px solid var(--rule); padding-block-start: var(--s-4); }
 .report-action { display: grid; justify-items: start; gap: var(--s-1); }
-.review-pane { background: var(--bg-panel); border: 1px solid var(--rule); border-radius: var(--radius-surface); }
+.review-pane { background: var(--bg-panel); border: 2px solid var(--text-primary); border-radius: var(--radius-surface); }
 .review-reading-title { align-items: baseline; }
 .finding-explanation { padding-block-start: 0; }
 .finding-navigation { justify-content: space-between; }

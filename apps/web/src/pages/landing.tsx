@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { FileText } from 'lucide-react';
 import { CaseFilm } from '../components/CaseFilm';
-import { HeroArch } from '../components/HeroArch';
+import { EvidenceFile } from '../components/EvidenceFile';
 import { SiteFooter, SiteHeader } from '../components/SiteHeader';
 import { Badge } from '../components/ui';
 import { useAuth } from '../lib/auth-context';
@@ -74,30 +74,34 @@ export default function Landing() {
       <main id="main-content" tabIndex={-1}>
         <div className="landing-ground">
           <section className="frame landing-masthead">
-            <p className="news-pill">Contract review, on the record</p>
-            <h1 className="display-hero">
-              <span className="hero-word-mask"><span className="hero-word word-1">Read</span></span>{' '}
-              <span className="hero-word-mask"><span className="hero-word word-2">the</span></span>{' '}
-              <span className="hero-word-mask"><span className="hero-word word-3">contract.</span></span>
-              <br />
-              <span className="hero-word-mask"><span className="hero-word word-4">Decide</span></span>{' '}
-              <span className="hero-word-mask"><span className="hero-word word-5">what</span></span>{' '}
-              <span className="hero-word-mask"><span className="hero-word word-6">changes.</span></span>
-            </h1>
-            <p className="lede landing-lede">AuditMind reads a contract, points to the parts that need a second look, and keeps your decisions with the agreement.</p>
-            <div className="landing-actions">
-              <Link to="/login" className="action action-primary">Start a review</Link>
-              <a href="#how-it-works" className="action action-ghost">How it works</a>
+            <div className="landing-intro">
+              <p className="news-pill">Contract review, on the record</p>
+              <h1 className="display-hero">
+                Read the contract.<br />
+                Decide what changes.
+              </h1>
+              <p className="lede landing-lede">Read the contract, flag what needs a second look, keep the decisions.</p>
+              <div className="landing-actions">
+                <Link to="/login" className="action action-primary">Start a review</Link>
+                <a href="#how-it-works" className="action action-outline">How it works</a>
+              </div>
+              <p className="supporting-text">Reads PDF, DOCX and TXT files up to 15 MB.</p>
             </div>
-            <p className="supporting-text">Reads PDF, DOCX and TXT files up to 15 MB.</p>
 
-            <HeroArch />
+            <EvidenceFile>
+              <ol className="evidence-spec">
+                {samples.map((finding) => (
+                  <li key={finding.title} data-risk={finding.risk}>
+                    <span className="code">{finding.section === 'Section 5' ? 'SEC-05' : 'SEC-04'}</span>
+                    <span className="evidence-spec-name">{finding.title}</span>
+                    <span className="evidence-spec-risk">{finding.risk[0].toUpperCase()}{finding.risk.slice(1)}</span>
+                  </li>
+                ))}
+              </ol>
+            </EvidenceFile>
 
             <div className="hero-window" aria-labelledby="sample-title">
-              <div className="hero-window-bar">
-                <span className="hero-window-dot" aria-hidden="true" />
-                <span className="hero-window-dot" aria-hidden="true" />
-                <span className="hero-window-dot" aria-hidden="true" />
+              <div className="hero-file-bar">
                 <span className="hero-window-file"><FileText size={15} aria-hidden="true" /> <span id="sample-title">Sample mutual NDA</span></span>
                 <Badge tone={sample.risk}>{sample.risk[0].toUpperCase()}{sample.risk.slice(1)}</Badge>
               </div>
@@ -131,7 +135,7 @@ export default function Landing() {
 
         <CaseFilm />
 
-        <div className="aurora-divider" aria-hidden="true"><div className="aurora" /></div>
+        <div className="rule-divider" aria-hidden="true" />
 
         <section className="frame sample-ledger" aria-labelledby="features-title">
           <div className="section-intro">
@@ -171,7 +175,7 @@ export default function Landing() {
           </ol>
         </section>
 
-        <div className="aurora-divider" aria-hidden="true"><div className="aurora" /></div>
+        <div className="rule-divider" aria-hidden="true" />
 
         <section className="frame editorial-section" aria-labelledby="faq-title">
           <h2 id="faq-title" className="section-title">Asked, answered plainly</h2>
@@ -191,7 +195,6 @@ export default function Landing() {
         </section>
 
         <section className="closing-cta" aria-labelledby="closing-title">
-          <div className="aurora" aria-hidden="true" />
           <div className="frame closing-cta-inner">
             <h2 id="closing-title">Start with the agreement in front of you</h2>
             <p className="lede">Upload a contract and read the first finding.</p>

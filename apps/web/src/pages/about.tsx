@@ -1,17 +1,18 @@
 import { Link } from 'react-router-dom';
-import { HeroArch } from '../components/HeroArch';
+import { EvidenceFile } from '../components/EvidenceFile';
 import { SiteFooter, SiteHeader } from '../components/SiteHeader';
 
 /**
  * About AuditMind, written with the auditmind-brand skill: the evidence
- * desk, deep teal, Crimson Pro titles, plain human words, one hard
- * fact, the framed arch photograph, no decoration. Short on purpose:
- * what it does, how a review works, and what it is not.
+ * desk, off-white paper, ink and one rust signal, Syne titles, plain
+ * human words, one hard fact, the evidence file photograph, no
+ * decoration. Short on purpose: what it does, how a review works, and
+ * what it is not.
  *
  * Second photograph: a notebook and a laptop on a wooden desk, from
  * Unsplash under the Unsplash License. Source, curl verified 4 Dec
  * 2026, HTTP 200, image/jpeg:
- * https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&h=1000&q=80
+ * https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&h=600&q=80
  */
 export default function About() {
   return (
@@ -20,19 +21,21 @@ export default function About() {
       <main id="main-content" tabIndex={-1}>
         <div className="landing-ground">
           <section className="frame landing-masthead masthead-short">
-            <p className="news-pill">About AuditMind</p>
-            <h1 className="display-lg">About AuditMind</h1>
             <div className="landing-intro">
-              <p className="lede">AuditMind reads a contract, points to the parts that need a second look, and keeps your decisions with the agreement.</p>
+              <p className="news-pill">About AuditMind</p>
+              <h1 className="display-lg">About AuditMind</h1>
+              <p className="lede">Read the contract, flag what needs a second look, keep the decisions.</p>
               <p className="supporting-text">Reads PDF, DOCX and TXT files up to 15 MB.</p>
               <div className="flex flex-wrap items-center gap-2">
                 <Link to="/login" className="action action-primary">Start a review</Link>
               </div>
             </div>
-            <HeroArch
-              src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&h=1000&q=80"
+            <EvidenceFile
+              src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&h=600&q=80"
               alt="A notebook and a laptop on a wooden desk"
-              wrapClassName="hero-arch-wrap-small"
+              code="Desk 02"
+              caption="A notebook and a laptop on a wooden desk"
+              wrapClassName="evidence-file-wrap-small"
             />
           </section>
         </div>
@@ -45,7 +48,7 @@ export default function About() {
           </div>
         </section>
 
-        <div className="aurora-divider" aria-hidden="true"><div className="aurora" /></div>
+        <div className="rule-divider" aria-hidden="true" />
 
         <section className="frame editorial-section" aria-labelledby="about-how">
           <h2 id="about-how" className="section-title">How a review works</h2>
