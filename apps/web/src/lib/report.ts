@@ -1,6 +1,6 @@
-import type { Clause, Contract, RiskLevel } from '@auditmind/shared-types';
+import type { Clause, Contract, ReviewOutcome, RiskLevel } from '@auditmind/shared-types';
 import { boundedRiskScore } from './dashboard';
-import { reviewLabel } from './review';
+import { reviewLabel, reviewLabels } from './review';
 
 const RISK_ORDER: RiskLevel[] = ['critical', 'high', 'medium', 'low'];
 
@@ -20,6 +20,43 @@ export function countByRisk(clauses: Clause[]): Record<RiskLevel, number> {
 function clauseHeading(clause: Clause): string {
   const number = clause.number ? `${clause.number}: ` : '';
   return `## ${number}${clause.title}`;
+}
+
+/** Risk order for report sections: critical first, and a level this build
+ * does not know sorts last rather than vanishing. */
+function riskRank(level: string): number {
+  const index = RISK_ORDER.indexOf(level as RiskLevel);
+  return index === -1 ? RISK_ORDER.length : index;
+}
+
+const DECISION_ORDER: ReviewOutcome[] = ['accepted', 'revise', 'escalate'];
+
+export type DecisionCount = { outcome: string; label: string; count: number };
+
+/**
+ * Decisions recorded per outcome, in the fixed order above, then any outcome
+ * this build does not know (for example one saved by a newer deployment)
+ * under its own stored word, so a report never drops a decision it cannot
+ * name. A Map is used deliberately: an unexpected outcome such as
+ * "toString" stays a plain key instead of colliding with Object.prototype.
+ */
+export function countByDecision(clauses: Clause[]): DecisionCount[] {
+  const counts = new Map<string, number>();
+  for (const clause of clauses) {
+    const outcome = clause.review?.outcome;
+    if (!outcome) continue;
+    counts.set(outcome, (counts.get(outcome) ?? 0) + 1);
+  }
+  const known = DECISION_ORDER.filter((outcome) => counts.has(outcome)).map((outcome) => ({
+    outcome,
+    label: reviewLabels[outcome],
+    count: counts.get(outcome)!,
+  }));
+  const other = [...counts.keys()]
+    .filter((outcome) => !DECISION_ORDER.includes(outcome as ReviewOutcome))
+    .sort()
+    .map((outcome) => ({ outcome, label: outcome, count: counts.get(outcome)! }));
+  return [...known, ...other];
 }
 
 /** File-safe name for the downloaded report, e.g. `auditmind-report-nda-2026-11-20.md`. */
@@ -61,6 +98,27 @@ export function buildReportMarkdown(
     ),
     '',
   ];
+
+  // Decisions are summarised before the clause text: a reader of the file
+  // needs to know what the reviewer decided, and what still needs legal
+  // attention, before reading every clause. Omitted when nothing is decided.
+  const decisions = countByDecision(clauses);
+  if (decisions.length > 0) {
+    lines.push('## Decisions', '');
+    for (const entry of decisions) lines.push(`- ${entry.label}: ${entry.count}`);
+    const notAccepted = clauses
+      .filter((clause) => clause.review && clause.review.outcome !== 'accepted')
+      .sort((a, b) => riskRank(a.riskLevel) - riskRank(b.riskLevel)
+        || (a.number ?? '').localeCompare(b.number ?? '')
+        || a.id.localeCompare(b.id));
+    if (notAccepted.length > 0) {
+      lines.push('', 'Needs attention:', '');
+      for (const clause of notAccepted) {
+        lines.push(`- ${clause.number ? `${clause.number}: ` : ''}${clause.title} (${clause.riskLevel}) - ${reviewLabel(clause.review!.outcome)}`);
+      }
+    }
+    lines.push('');
+  }
 
   // Clauses still waiting for a reviewer, riskiest first, so a reader of the
   // file sees what is unresolved before the full clause text. Omitted when

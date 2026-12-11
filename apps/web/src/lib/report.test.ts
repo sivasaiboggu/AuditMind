@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Clause, Contract } from '@auditmind/shared-types';
-import { buildReportMarkdown, countByRisk, reportFileName } from './report';
+import { buildReportMarkdown, countByDecision, countByRisk, reportFileName } from './report';
 
 const contract: Contract = {
   id: 'c1',
@@ -152,5 +152,60 @@ describe('awaiting-a-decision list', () => {
   it('never lists a clause whose risk level is unexpected', () => {
     const md = buildReportMarkdown(contract, [clause({ riskLevel: 'toString' as RiskLevel })]);
     assert.doesNotMatch(md, /Awaiting a decision/);
+  });
+});
+
+describe('decision summary', () => {
+  const decided = (outcome: 'accepted' | 'revise' | 'escalate', note = '') => ({
+    outcome,
+    note,
+    updatedAt: '2026-12-10',
+  });
+
+  it('counts decisions per outcome in a fixed order and skips undecided clauses', () => {
+    const counts = countByDecision([
+      clause({ id: 'a', review: decided('revise') }),
+      clause({ id: 'b', review: decided('accepted') }),
+      clause({ id: 'c', review: decided('accepted') }),
+      clause({ id: 'd' }),
+    ]);
+    assert.deepEqual(counts, [
+      { outcome: 'accepted', label: 'Accept as written', count: 2 },
+      { outcome: 'revise', label: 'Request revision', count: 1 },
+    ]);
+  });
+
+  it('keeps an outcome this build does not know under its own word', () => {
+    const counts = countByDecision([
+      clause({ id: 'a', review: { outcome: 'delegate' as never, note: '', updatedAt: '2026-12-10' } }),
+      clause({ id: 'b', review: decided('accepted') }),
+    ]);
+    assert.deepEqual(counts, [
+      { outcome: 'accepted', label: 'Accept as written', count: 1 },
+      { outcome: 'delegate', label: 'delegate', count: 1 },
+    ]);
+  });
+
+  it('puts the decision summary and the clauses needing attention before the clause text', () => {
+    const md = buildReportMarkdown(contract, [
+      clause({ id: 'a', number: '1.1', title: 'Term', riskLevel: 'low', review: decided('accepted') }),
+      clause({ id: 'b', number: '4.2', title: 'Indemnification', riskLevel: 'critical', review: decided('revise', 'Cap it.') }),
+      clause({ id: 'c', number: '9', title: 'Termination', riskLevel: 'high', review: decided('escalate') }),
+    ]);
+    assert.match(md, /## Decisions\n\n- Accept as written: 1\n- Request revision: 1\n- Escalate: 1\n/);
+    assert.match(md, /Needs attention:\n\n- 4\.2: Indemnification \(critical\) - Request revision\n- 9: Termination \(high\) - Escalate\n/);
+    assert.doesNotMatch(md, /- 1\.1: Term \(low\)/);
+    assert.ok(md.indexOf('## Decisions') < md.indexOf('## 4.2: Indemnification'));
+  });
+
+  it('shows no attention list when every decision accepted the clause', () => {
+    const md = buildReportMarkdown(contract, [clause({ review: decided('accepted') })]);
+    assert.match(md, /## Decisions\n\n- Accept as written: 1\n/);
+    assert.doesNotMatch(md, /Needs attention:/);
+  });
+
+  it('omits the whole section when nothing is decided', () => {
+    assert.doesNotMatch(buildReportMarkdown(contract, [clause({})]), /## Decisions/);
+    assert.doesNotMatch(buildReportMarkdown(contract, []), /## Decisions/);
   });
 });
