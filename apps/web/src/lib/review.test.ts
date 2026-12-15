@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Clause, Contract } from '@auditmind/shared-types';
-import { nextUndecided, readClausePages, reviewLabel, reviewQueueState } from './review';
+import { findReviewClause, nextUndecided, readClausePages, reviewLabel, reviewQueueState } from './review';
 
 function clause(id: string, reviewed = false): Clause {
   return {
@@ -62,4 +62,23 @@ test('reviewLabel labels the known outcomes and passes through an unexpected sto
   assert.equal(reviewLabel('waived'), 'waived');
   assert.equal(reviewLabel('toString'), 'toString');
   assert.equal(reviewLabel('__proto__'), '__proto__');
+});
+
+test('a link with no clause id opens the first clause', () => {
+  const clauses = [clause('a'), clause('b')];
+  assert.equal(findReviewClause(clauses, null)?.id, 'a');
+  assert.equal(findReviewClause(clauses, '')?.id, 'a');
+});
+
+test('a link naming a clause in this review opens exactly that clause', () => {
+  const clauses = [clause('a'), clause('b'), clause('c')];
+  assert.equal(findReviewClause(clauses, 'b')?.id, 'b');
+});
+
+test('a stale clause id resolves to nothing rather than to a different clause', () => {
+  // Falling back to the first clause here would let a decision recorded from a
+  // bookmarked or stale link land on a clause the reviewer never opened.
+  const clauses = [clause('a'), clause('b')];
+  assert.equal(findReviewClause(clauses, 'deleted-clause'), undefined);
+  assert.equal(findReviewClause([], 'a'), undefined);
 });

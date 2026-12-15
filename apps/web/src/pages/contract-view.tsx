@@ -91,10 +91,28 @@ export default function ContractView() {
   const [exported, setExported] = useState(false);
   const exportedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const selectedClause = findReviewClause(activeClauses, searchParams.get('clause'));
+  // A link can name a clause this review no longer has: the contract was
+  // analysed again, or the id is stale. The panel then shows the first clause
+  // and the URL is corrected to it, so the address bar never names a clause
+  // other than the one the review panel is acting on.
+  const requestedClauseId = searchParams.get('clause');
+  const matchedClause = findReviewClause(activeClauses, requestedClauseId);
+  const selectedClause = matchedClause ?? activeClauses[0];
+  const staleClauseId = requestedClauseId && matchedClause?.id !== requestedClauseId ? requestedClauseId : null;
   const selectedIndex = activeClauses.findIndex((clause) => clause.id === selectedClause?.id);
   const nextReview = nextUndecided(activeClauses, selectedClause?.id);
   const decisionsRecorded = activeClauses.filter((clause) => clause.review).length;
+
+  useEffect(() => {
+    if (!staleClauseId) return;
+    const fallback = activeClauses[0];
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params);
+      if (fallback) next.set('clause', fallback.id);
+      else next.delete('clause');
+      return next;
+    }, { replace: true, preventScrollReset: true });
+  }, [staleClauseId, activeClauses, setSearchParams]);
 
   function selectClause(clause: Clause, openAnalysis = false) {
     setSearchParams((params) => {

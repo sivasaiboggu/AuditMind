@@ -16,8 +16,15 @@ export function reviewLabel(outcome: string): string {
     : outcome;
 }
 
-export function findReviewClause(clauses: Clause[], id: string | null) {
-  return clauses.find((clause) => clause.id === id) ?? clauses[0];
+/** The clause a link names, or undefined when that id is not in this review.
+ * No clause id at all falls back to the first clause. A specific id that
+ * matches nothing must NOT fall back to the first one: the review panel would
+ * then be acting on a different clause than the address bar names, and a
+ * decision recorded from a stale or bookmarked link could land on the wrong
+ * clause. Callers fall back deliberately and fix the URL. */
+export function findReviewClause(clauses: Clause[], id: string | null): Clause | undefined {
+  if (!id) return clauses[0];
+  return clauses.find((clause) => clause.id === id);
 }
 
 export function nextUndecided(clauses: Clause[], currentId: string | undefined) {
