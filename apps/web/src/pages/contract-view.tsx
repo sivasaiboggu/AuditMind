@@ -98,7 +98,8 @@ export default function ContractView() {
   const requestedClauseId = searchParams.get('clause');
   const matchedClause = findReviewClause(activeClauses, requestedClauseId);
   const selectedClause = matchedClause ?? activeClauses[0];
-  const staleClauseId = requestedClauseId && matchedClause?.id !== requestedClauseId ? requestedClauseId : null;
+  // An empty store during load (or a failed fetch) is not evidence of a stale link.
+  const staleClauseId = !clausesLoading && !loadError && requestedClauseId && !matchedClause ? requestedClauseId : null;
   const selectedIndex = activeClauses.findIndex((clause) => clause.id === selectedClause?.id);
   const nextReview = nextUndecided(activeClauses, selectedClause?.id);
   const decisionsRecorded = activeClauses.filter((clause) => clause.review).length;

@@ -9,11 +9,13 @@ import { WebSocketServer } from 'ws';
 import { CLAUSES, CONTRACTS, NDA_ID } from '../fixtures/review-browser.mjs';
 
 const [phase = 'after', build = 'apps/web/dist', out = 'docs/redesign/cobalt/screenshots'] = process.argv.slice(2);
-assert.ok(['before', 'after', 'verify'].includes(phase), 'Usage: npm run shots -- before|after|verify BUILD_DIR OUTPUT_DIR');
+assert.ok(['before', 'after', 'verify', 'folio'].includes(phase), 'Usage: npm run shots -- before|after|verify|folio BUILD_DIR OUTPUT_DIR');
 const baseline = phase === 'before';
 const dist = path.resolve(build);
 const outDir = path.resolve(out);
-const apiPort = 9462;
+// Match the VITE_API_URL and VITE_WS_URL used to build the synthetic preview.
+const apiPort = Number(process.env.AUDITMIND_FIXTURE_PORT ?? 9462);
+assert.ok(Number.isInteger(apiPort) && apiPort >= 1 && apiPort <= 65535, 'Invalid fixture port');
 const contractPath = `/contract/${NDA_ID}`;
 const answer = 'Section 5 carries the highest risk. The confidentiality exception leaves liability uncapped.';
 const clock = new Date('2026-11-22T10:00:00Z');
@@ -127,10 +129,10 @@ const errors = [];
 const auditFailures = [];
 let auditedStates = 0;
 
-async function open({ authed = false, width = 1440, theme = 'light' } = {}) {
+async function open({ authed = false, width = 1440, theme = 'light', reducedMotion = 'reduce' } = {}) {
   const context = await browser.newContext({
     viewport: { width, height: width < 600 ? 844 : 960 },
-    hasTouch: width < 600, colorScheme: theme, reducedMotion: 'reduce', locale: 'en-US', timezoneId: 'UTC',
+    hasTouch: width < 600, colorScheme: theme, reducedMotion, locale: 'en-US', timezoneId: 'UTC',
   });
   const page = await context.newPage();
   await page.clock.setFixedTime(clock);
@@ -139,6 +141,10 @@ async function open({ authed = false, width = 1440, theme = 'light' } = {}) {
     localStorage.setItem('auditmind-theme', theme);
     if (authed) localStorage.setItem('sb-dummy-auth-token', JSON.stringify(session));
   }, { authed, theme, session });
+  await context.route(/https?:\/\//, (route) => {
+    const requestUrl = new URL(route.request().url());
+    return ['127.0.0.1', 'localhost', 'dummy.supabase.co'].includes(requestUrl.hostname) ? route.continue() : route.abort();
+  });
   await context.route('https://dummy.supabase.co/**', (route) => {
     const url = new URL(route.request().url());
     const json = url.pathname.endsWith('/profiles') ? { full_name: 'Alex Morgan' }
@@ -417,26 +423,104 @@ async function darkScreens() {
   await page.context().close();
 }
 
+async function folioScreens() {
+  const settings = [360, 390, 430, 768, 1024, 1440, 1920].map((width) => ({ width, theme: 'light' }));
+  settings.push({ width: 390, theme: 'dark' }, { width: 1440, theme: 'dark' });
+  for (const { width, theme } of settings) {
+    const page = await open({ width, theme, reducedMotion: theme === 'light' ? 'no-preference' : 'reduce' });
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+    await route(page, '/');
+    const hero = page.getByRole('heading', { level: 1, name: /Read the clause/i });
+    await hero.waitFor();
+    const root = page.locator('#sample-review');
+    const index = root.getByRole('group', { name: 'Sample findings' });
+    const marker = root.getByRole('button', { name: 'Matched wording' });
+    await page.getByRole('link', { name: 'Read a sample' }).click();
+    assert.equal(new URL(page.url()).hash, '#sample-review');
+    await index.getByRole('button', { name: /Governing law/ }).focus();
+    await page.keyboard.press('Enter');
+    await root.getByRole('heading', { name: 'Governing law', exact: true }).waitFor();
+    assert.equal(await root.locator('mark').innerText(), 'exclusive jurisdiction');
+    await marker.focus();
+    await page.keyboard.press('Space');
+    assert.equal(await marker.getAttribute('aria-pressed'), 'false');
+    assert.equal(await root.locator('blockquote').getAttribute('data-marked'), 'false');
+    await index.evaluate((el) => {
+      const [first, second] = el.querySelectorAll('button');
+      first.click(); second.click(); first.click();
+    });
+    await root.getByRole('heading', { name: 'Limitation of liability', exact: true }).waitFor();
+    assert.equal(await root.locator('blockquote').getAttribute('data-marked'), 'false');
+    await marker.click();
+    assert.equal(await root.locator('blockquote').getAttribute('data-marked'), 'true');
+    assert.equal(await root.locator('mark').count(), 2);
+    if (theme === 'dark') {
+      assert.equal(await root.locator('mark').first().evaluate((el) => getComputedStyle(el).animationName), 'none');
+    }
+    await page.locator('summary').filter({ hasText: 'Is this legal advice?' }).click();
+    await page.getByText('No. AuditMind is a reading aid.', { exact: false }).waitFor();
+    await check(page, `folio landing ${width}${theme}`);
+    if ([390, 1440].includes(width)) {
+      await page.evaluate(async () => { await document.fonts.ready; window.scrollTo(0, 0); });
+      await page.screenshot({ path: path.join(outDir, `folio-landing-${width}-${theme}.png`), animations: 'disabled' });
+    }
+    await page.context().close();
+
+    const desk = await open({ width, theme, authed: true });
+    await route(desk, '/dashboard');
+    await desk.getByRole('heading', { name: 'Contracts', exact: true }).waitFor();
+    await desk.getByRole('link', { name: /Mutual NDA/i }).click();
+    const clause = desk.getByRole('button', { name: /Select clause.*Limitation of Liability/i });
+    await clause.focus();
+    await desk.keyboard.press('Enter');
+    await desk.getByRole('heading', { name: 'Limitation of Liability', exact: true }).waitFor();
+    if (width === 390 && theme === 'light') {
+      // A saved link must not silently reopen the first clause while the list is loading.
+      const section = CLAUSES.find(({ title }) => title === 'Limitation of Liability');
+      const href = contractPath + '?clause=' + encodeURIComponent(section.id);
+      await route(desk, href);
+      await clause.waitFor();
+      assert.equal(new URL(desk.url()).searchParams.get('clause'), section.id);
+      assert.equal(await clause.getAttribute('aria-pressed'), 'true');
+      // Conversely, an ID not in the loaded list must still be corrected.
+      await route(desk, contractPath + '?clause=not-in-this-fixture');
+      await desk.waitForFunction((id) => new URL(location.href).searchParams.get('clause') === id, CLAUSES[0].id);
+      await clause.click();
+    }
+    await check(desk, `folio review ${width}${theme}`);
+    if ([390, 1440].includes(width)) {
+      await desk.evaluate(async () => { await document.fonts.ready; window.scrollTo(0, 0); });
+      await desk.screenshot({ path: path.join(outDir, `folio-review-${width}-${theme}.png`), animations: 'disabled' });
+    }
+    await desk.context().close();
+    console.log(`folio ${width}px ${theme}: source and marker keyboard, rapid selection, no overflow, local review route`);
+  }
+}
+
 try {
   await listen(api, apiPort);
   await mkdir(outDir, { recursive: true });
   const executablePath = process.env.CHROME_BIN || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   browser = await chromium.launch({ executablePath });
-  await publicScreens();
-  await workspaceScreens();
-  await publicScreens({ width: 390 });
-  await workspaceScreens({ width: 390 });
-  if (!baseline && phase !== 'verify') {
-    for (const width of [375, 768, 1024]) await workspaceScreens({ width });
-  }
-  await darkScreens();
-  if (!baseline) await workspaceStates();
-  if (phase === 'verify') {
-    await publicScreens({ theme: 'dark' });
-    await workspaceScreens({ theme: 'dark' });
-    for (const width of [320, 768]) {
-      await publicScreens({ width });
-      await workspaceScreens({ width });
+  if (phase === 'folio') {
+    await folioScreens();
+  } else {
+    await publicScreens();
+    await workspaceScreens();
+    await publicScreens({ width: 390 });
+    await workspaceScreens({ width: 390 });
+    if (!baseline && phase !== 'verify') {
+      for (const width of [375, 768, 1024]) await workspaceScreens({ width });
+    }
+    await darkScreens();
+    if (!baseline) await workspaceStates();
+    if (phase === 'verify') {
+      await publicScreens({ theme: 'dark' });
+      await workspaceScreens({ theme: 'dark' });
+      for (const width of [320, 768]) {
+        await publicScreens({ width });
+        await workspaceScreens({ width });
+      }
     }
   }
   assert.deepEqual(errors, [], 'Uncaught browser errors');

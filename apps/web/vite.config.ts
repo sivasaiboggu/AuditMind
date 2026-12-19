@@ -5,11 +5,11 @@ import path from 'path';
 
 const resolve = createRequire(import.meta.url).resolve;
 const latinFont = normalizePath(resolve('@fontsource-variable/onest/files/onest-latin-wght-normal.woff2'));
-const displayFont = normalizePath(resolve('@fontsource-variable/syne/files/syne-latin-wght-normal.woff2'));
+const displayFont = normalizePath(resolve('@fontsource-variable/crimson-pro/files/crimson-pro-latin-wght-normal.woff2'));
 
 export default defineConfig({
   plugins: [react(), {
-    name: 'preload-onest',
+    name: 'preload-reading-fonts',
     transformIndexHtml: {
       order: 'pre',
       handler(_html, { server }) {

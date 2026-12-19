@@ -1,0 +1,89 @@
+/* Redline folio · a source page, a margin note, and one signal ink. */
+/* The footer stays dark in both themes; never switch its links to light-theme wine. */
+.site-footer .text-link:is(:hover, :focus-visible) { color: var(--on-footer); text-decoration-thickness: 2px; }
+.folio-landing { --folio-document: 'Crimson Pro Variable', Georgia, serif; }
+.folio-mast { padding-block: clamp(25px, 3.75vw, 67px) clamp(23px, 3.2vw, 54px); }
+.folio-mast-inner { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(230px, .65fr); gap: clamp(19px, 4.6vw, 84px); align-items: end; }
+.folio-kicker { margin: 0 0 8px; color: var(--text-muted); font: 580 .69rem/1.35 var(--font-mono); letter-spacing: .085em; text-transform: uppercase; }
+.folio-mast h1 { max-width: 14ch; font: 630 clamp(3.4rem, 7.45vw, 8.3rem)/.83 var(--folio-document); letter-spacing: -.064em; }
+.folio-mast h1 span { display: block; color: var(--accent); }
+.folio-intent { padding: 2px 0 1px clamp(13px, 2.25vw, 28px); border-left: 1px solid var(--rule); }
+.folio-intent .lede { font-size: clamp(.94rem, 1.35vw, 1.13rem); margin: 0 0 13px; max-width: 35ch; }
+.folio-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.folio-actions .action { min-height: 44px; padding-inline: 12px; }
+.folio-intent .supporting-text { margin-top: 7px; font-size: .76rem; }
+.folio-sample { border: 1px solid var(--rule); background: var(--bg-panel); box-shadow: 0 13px 21px -19px var(--overlay); scroll-margin-top: var(--s-5, 20px); }
+.folio-file { display: flex; justify-content: space-between; align-items: end; gap: 15px; border-bottom: 1px solid var(--rule); padding: 11px clamp(13px, 2vw, 27px); }
+.folio-file h2 { margin: 0; font: 650 clamp(1.48rem, 2.5vw, 2.3rem)/1.04 var(--folio-document); letter-spacing: -.03em; }
+.folio-file .folio-kicker { margin-bottom: 4px; }
+.folio-file > p { display: flex; align-items: center; gap: 6px; font-size: .76rem; color: var(--text-secondary); text-wrap: nowrap; }
+.folio-file svg { flex: none; color: var(--accent); }
+.folio-body { display: grid; grid-template-columns: minmax(145px, .63fr) minmax(0, 1.45fr) minmax(162px, .78fr); min-height: 240px; }
+.folio-index { padding: clamp(9px, 1.5vw, 18px); background: var(--bg-desk); border-right: 1px solid var(--rule); }
+.folio-index button { display: grid; justify-items: start; text-align: left; width: 100%; min-height: 49px; gap: 1px; background: var(--bg-panel); border: 1px solid var(--rule); padding: 6px 8px; margin-bottom: 5px; color: var(--text-secondary); font: 590 .87rem/1.2 var(--font-text); transition: background-color 140ms ease; }
+.folio-index button:last-of-type { margin-bottom: 0; }
+.folio-index button:hover { background: var(--bg-hover); }
+.folio-index button[aria-pressed=true] { color: var(--text-primary); border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); background: var(--selection); }
+.folio-index-code { color: var(--accent); font: 560 .66rem/1.3 var(--font-mono); }
+.folio-source { min-width: 0; padding: clamp(15px, 2.5vw, 40px); }
+.folio-source > h3 { margin: 0 0 9px; font: 640 clamp(1.62rem, 3vw, 2.83rem)/.97 var(--folio-document); letter-spacing: -.034em; }
+.folio-source blockquote { max-width: 38ch; color: var(--text-primary); font: 465 clamp(1.24rem, 2.23vw, 2.2rem)/1.25 var(--folio-document); overflow-wrap: break-word; }
+.folio-evidence-mark { color: inherit; background: transparent; }
+.folio-source [data-marked=true] .folio-evidence-mark { color: var(--text-primary); background: var(--accent-soft); text-decoration: underline .07em var(--accent); text-underline-offset: .13em; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: folio-ink 240ms cubic-bezier(.21,.65,.23,1) both; }
+@keyframes folio-ink { from { background-color: transparent; } to {background-color: var(--accent-soft);} }
+.folio-note { min-width: 0; padding: clamp(12px, 2vw, 24px); border-left: 1px solid var(--rule); background: var(--bg-desk); }
+.folio-risk { color: var(--risk-high); margin-bottom: 7px; font: 670 .7rem/1.4 var(--font-mono); }
+.folio-risk[data-risk=critical] { color: var(--risk-critical); }
+.folio-note h3 { margin: 0 0 4px; font: 640 clamp(1.28rem, 1.9vw, 1.71rem)/1 var(--folio-document); letter-spacing: -.025em; }
+.folio-note > p:not(.folio-risk) { line-height: 1.45; font-size: .84rem; margin: 0 0 13px; color: var(--text-secondary); }
+.folio-mark-control { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; padding: 5px 8px; border: 1px solid var(--control); background: var(--bg-panel); text-align: left; font: 620 .77rem/1.24 var(--font-text); color: var(--text-primary); }
+.folio-mark-control svg { flex: none; }
+.folio-mark-control[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--selection); }
+.folio-mark-control:hover { background: var(--bg-hover); }
+.folio-disclaimer { border-top: 1px solid var(--rule); padding: 8px clamp(13px, 2vw, 27px); color: var(--text-secondary); font-size: .77rem; }
+.folio-process { display: grid; grid-template-columns: minmax(179px,.68fr) minmax(0,1.55fr); gap: clamp(20px,7vw,100px); padding-block: clamp(38px,6vw,94px) clamp(24px,5vw,75px); scroll-margin-top: 16px; }
+.folio-process h2,.folio-standard h2,.folio-final h2 { color: var(--text-primary); font: 620 clamp(2rem,4.5vw,4.2rem)/.94 var(--folio-document); letter-spacing: -.055em; margin: 0 0 8px; }
+.folio-process header p:not(.folio-kicker),.folio-standard p,.folio-final p { color: var(--text-secondary); max-width: 41ch; }
+.folio-steps { border-top: 1px solid var(--rule); }
+.folio-steps li { display: grid; grid-template-columns: 2.2rem minmax(0,1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.folio-steps span { color: var(--accent); font: 610 .77rem/1.7 var(--font-mono); }
+.folio-steps h3 { font-size: 1rem; color: var(--text-primary); margin: 0 0 3px; }
+.folio-steps p { color: var(--text-secondary); max-width: 57ch; font-size: .9rem; line-height: 1.45; }
+.folio-standard { padding-block: 26px 32px; border-top: 1px solid var(--rule); }
+.folio-standard .faq-list { margin-top: 16px; }
+.folio-note-band { border-block: 1px solid var(--rule); background: var(--bg-desk); padding-block: clamp(18px,3vw,35px); }
+.folio-note-band .frame { display: grid; grid-template-columns: minmax(170px,.55fr) minmax(0,1fr); align-items: start; gap: 12px; }
+.folio-note-band h2 { font: 640 clamp(1.45rem, 2.6vw, 2.5rem)/1 var(--folio-document); }
+.folio-note-band p { color: var(--text-secondary); max-width: 63ch; }
+.folio-final { padding-block: clamp(32px, 6vw, 85px); }
+.folio-final .action { margin-top: 13px; }
+.folio-final .supporting-text { font-size: .76rem; margin-top: 8px; }
+@media(max-width:900px){
+  .folio-mast-inner { gap: 19px; }
+  .folio-body { grid-template-columns: minmax(124px,.57fr) minmax(0,1.3fr) minmax(137px,.66fr); }
+}
+@media(max-width:680px){
+  .folio-mast-inner,.folio-process,.folio-note-band .frame { grid-template-columns: minmax(0,1fr); }
+  .folio-mast-inner{gap: 12px;}.folio-intent{padding:0;border:0;}.folio-mast h1{font-size:clamp(3.21rem,10.3vw,5rem);}
+  .folio-process{gap:13px;}.folio-body { grid-template-columns: minmax(0,1fr); }
+  .folio-index { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .folio-index > .folio-kicker { grid-column: 1/-1; margin: 0; }.folio-index button { margin:0; }
+  .folio-note { border-left: 0; border-top: 1px solid var(--rule); }
+  .folio-source { padding: 15px 12px 19px; }.folio-source blockquote { font-size: 1.42rem; }
+  .folio-file { align-items: start; flex-direction:column; gap:4px; }.folio-file > p{font-size:.72rem;}
+  .folio-mark-control { min-height:44px; }.folio-actions .action{font-size:.86rem;}
+}
+@media (prefers-reduced-motion: reduce) { .folio-source [data-marked=true] .folio-evidence-mark { animation: none!important; } }
+@media (forced-colors: active) {
+  .folio-index button[aria-pressed=true],.folio-mark-control[aria-pressed=true] { border: 2px solid Highlight; }
+  .folio-source [data-marked=true] .folio-evidence-mark { text-decoration-color: Highlight; background: Canvas; color: CanvasText; }
+}
+
+/* Keep the existing workspace order and commands. Make the source look and read like a folio. */
+.workspace-shell { font-family: var(--font-text); }
+.review-main .workspace-title h1,.workspace-shell .page-title { font-weight:650; letter-spacing:-.045em; }
+.review-title { border-bottom:1px solid var(--rule); padding-bottom: clamp(12px,2vw,24px); }
+.review-pane,.clause-index { box-shadow: var(--shadow-2); }
+.review-pane :is(blockquote,.document-clause-text,.clause-copy) { font-family:var(--font-document); }
+.review-main .finding-evidence { border-color:var(--rule); }
+.review-main .finding-evidence h3,.review-reading-title h2 { letter-spacing:-.025em; }

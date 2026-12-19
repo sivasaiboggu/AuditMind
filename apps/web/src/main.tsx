@@ -1,5 +1,6 @@
 import './index.css'
-import '@fontsource-variable/syne/wght.css'
+import './styles/folio.css'
+import '@fontsource-variable/crimson-pro/wght.css'
 import '@fontsource-variable/onest/wght.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
 import { StrictMode } from 'react'

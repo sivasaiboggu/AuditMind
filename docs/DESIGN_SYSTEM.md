@@ -1,5 +1,15 @@
 # AuditMind design system
 
+## Current: the redline folio
+
+The public sample pairs each finding with original wording on an explicitly fictional NDA. Selecting a clause changes the excerpt and margin note together. The **Matched wording** control toggles the evidence underline without changing the selected clause. It works with Enter or Space; reduced motion removes the short ink transition. On a narrow screen the clause index sits above the source and the note follows it. Nothing on this sample uploads a file or records a decision.
+
+Paper and wine annotation replace the old poster palette. Locally bundled Crimson Pro is used for headlines and source text, Onest for actions and explanatory copy, and JetBrains Mono for file labels. The [token map](../apps/web/tokens.json) mirrors the [theme variables](../apps/web/src/styles/tokens.css). The synthetic browser check `npm run shots -- folio apps/web/dist /tmp/auditmind-folio` exercises the public sample and a signed-in fixture at seven widths; use the fixture build variables from the [CI workflow](../.github/workflows/ci.yml).
+
+## Previous design study
+
+The palette, measurements and type choices below document the **earlier cobalt study**, not the current build.
+
 ## A margin bracket for the words that matter
 
 AuditMind is a web workspace for people doing an initial contract review. Its job is to take reviewers from a risk label to the source wording they need to read. The margin bracket marks evidence on the landing example and in clause review. It also marks the selected row in the clause index. When a stored clause has matched terms, the reading pane underlines them in context and lists them below the source. An older clause uses the same reading layout and shows its saved score and explanation when available.

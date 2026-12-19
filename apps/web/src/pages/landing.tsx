@@ -1,184 +1,69 @@
-import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { FileText } from 'lucide-react';
-import { CaseFilm } from '../components/CaseFilm';
-import { EvidenceFile } from '../components/EvidenceFile';
+import { ArrowDown } from 'lucide-react';
+import { SampleFolio } from '../components/SampleFolio';
 import { SiteFooter, SiteHeader } from '../components/SiteHeader';
-import { Badge } from '../components/ui';
 import { useAuth } from '../lib/auth-context';
-import { splitByMatchedTerms } from '../lib/evidence';
 
-const samples = [
-  {
-    title: 'Limitation of liability',
-    section: 'Section 5',
-    risk: 'critical',
-    text: 'Neither party’s total liability shall exceed the fees paid under this agreement, except for breaches of confidentiality, which carry unlimited liability.',
-    terms: ['unlimited liability', 'confidentiality'],
-    explanation: 'The exception takes confidentiality breaches outside the liability cap.',
-  },
-  {
-    title: 'Governing law',
-    section: 'Section 4',
-    risk: 'high',
-    text: 'This agreement is governed by the laws of the State of Delaware, and the parties submit to the exclusive jurisdiction of its courts.',
-    terms: ['exclusive jurisdiction'],
-    explanation: 'A dispute would have to be heard in Delaware, even if both parties operate elsewhere.',
-  },
-] as const;
-
-const features = [
-  {
-    title: 'Read the original wording',
-    body: 'Every finding shows the clause as written, with the matched terms marked, so you check the source before you decide.',
-  },
-  {
-    title: 'Decide, and keep the decision',
-    body: 'Accept a clause as written, ask for a revision, or escalate it with a note. Your decisions stay with the agreement and export as a Markdown report.',
-  },
-  {
-    title: 'Ask about the agreement',
-    body: 'Ask a question about a clause and read the answer next to the wording it came from.',
-  },
+const workflow = [
+  { title: 'Open the agreement', body: 'Upload a PDF, DOCX or TXT file up to 15 MB. If a scan has no readable text, add readable text before uploading.' },
+  { title: 'Read the source', body: 'Open the flagged clause, look at its original wording and review the explanation. Compare two clauses if they belong together.' },
+  { title: 'Record the decision', body: 'Accept the clause, ask for a revision, or escalate it with a note. Export the review as a Markdown report.' },
 ] as const;
 
 const faqs = [
-  {
-    question: 'Is this legal advice?',
-    answer: 'No. AuditMind is a reading aid. It points to the parts of a contract that need a second look, and a qualified legal reviewer should check the agreement and any suggested changes before you rely on them.',
-  },
-  {
-    question: 'What can I upload?',
-    answer: 'PDF, DOCX and TXT files up to 15 MB. A scanned page with no readable text needs readable text added first.',
-  },
-  {
-    question: 'What happens to my decisions?',
-    answer: 'They stay with the agreement. Accept a clause, ask for a revision, or escalate it with a note, then export a Markdown report of the review.',
-  },
-  {
-    question: 'A clause has no finding. Is it fine?',
-    answer: 'No finding means the review rules did not flag it. It still needs a human read, and a clean clause can still carry risk the rules did not catch.',
-  },
+  { question: 'Is this legal advice?', answer: 'No. AuditMind is a reading aid. It points to parts of the agreement worth checking. A qualified legal reviewer should review the agreement and any suggested changes before you rely on them.' },
+  { question: 'What can I upload?', answer: 'PDF, DOCX and TXT files up to 15 MB. A scanned page must contain readable text.' },
+  { question: 'What happens to my decisions?', answer: 'They stay with the agreement. Decisions and review notes can be exported as a Markdown report.' },
+  { question: 'Is an unflagged clause okay?', answer: 'Not necessarily. An unflagged clause can still carry risks the review rules did not identify. It still needs a human read.' },
 ] as const;
 
 export default function Landing() {
   const { user, loading } = useAuth();
-  const [sampleIndex, setSampleIndex] = useState(0);
-  const sample = samples[sampleIndex];
 
   if (!loading && user) return <Navigate to="/dashboard" replace />;
 
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1}>
-        <div className="landing-ground">
-          <section className="frame landing-masthead">
-            <div className="landing-intro">
-              <p className="news-pill">Contract review, on the record</p>
-              <h1 className="display-hero">
-                Read the contract.<br />
-                Decide what changes.
-              </h1>
-              <p className="lede landing-lede">Read the contract, flag what needs a second look, keep the decisions.</p>
-              <div className="landing-actions">
+      <main id="main-content" className="folio-landing" tabIndex={-1}>
+        <section className="folio-mast">
+          <div className="frame folio-mast-inner">
+            <div>
+              <p className="folio-kicker">Contract review, on the record</p>
+              <h1>Read the clause.<span>Record the call.</span></h1>
+            </div>
+            <div className="folio-intent">
+              <p className="lede">See the original wording beside each finding. Decide what needs a revision, and keep the decision with the agreement.</p>
+              <div className="folio-actions">
                 <Link to="/login" className="action action-primary">Start a review</Link>
-                <a href="#how-it-works" className="action action-outline">How it works</a>
+                <a href="#sample-review" className="action action-outline">Read a sample <ArrowDown size={15} aria-hidden="true" /></a>
               </div>
-              <p className="supporting-text">Reads PDF, DOCX and TXT files up to 15 MB.</p>
+              <p className="supporting-text">PDF, DOCX or TXT · Up to 15 MB</p>
             </div>
-
-            <EvidenceFile>
-              <ol className="evidence-spec">
-                {samples.map((finding) => (
-                  <li key={finding.title} data-risk={finding.risk}>
-                    <span className="code">{finding.section === 'Section 5' ? 'SEC-05' : 'SEC-04'}</span>
-                    <span className="evidence-spec-name">{finding.title}</span>
-                    <span className="evidence-spec-risk">{finding.risk[0].toUpperCase()}{finding.risk.slice(1)}</span>
-                  </li>
-                ))}
-              </ol>
-            </EvidenceFile>
-
-            <div className="hero-window" aria-labelledby="sample-title">
-              <div className="hero-file-bar">
-                <span className="hero-window-file"><FileText size={15} aria-hidden="true" /> <span id="sample-title">Sample mutual NDA</span></span>
-                <Badge tone={sample.risk}>{sample.risk[0].toUpperCase()}{sample.risk.slice(1)}</Badge>
-              </div>
-              <div className="hero-window-body">
-                <div className="sample-tabs" role="group" aria-label="Sample findings">
-                  {samples.map(({ title, section }, index) => (
-                    <button key={title} type="button" aria-pressed={sampleIndex === index} onClick={() => setSampleIndex(index)}>
-                      <span className="clause-number">{section}</span>
-                      <span>{title}</span>
-                    </button>
-                  ))}
-                </div>
-                <div className="sample-reading" key={sample.section}>
-                  <div className="sample-paper">
-                    <h2 className="section-title">{sample.title}</h2>
-                    <blockquote className="reading">
-                      {splitByMatchedTerms(sample.text, [...sample.terms]).map((segment, index) =>
-                        segment.matched ? <strong key={index} className="evidence-mark">{segment.text}</strong> : segment.text,
-                      )}
-                    </blockquote>
-                  </div>
-                  <div className="sample-evidence">
-                    <h3>Why it was flagged</h3>
-                    <p className="reading text-text-secondary">{sample.explanation}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <CaseFilm />
-
-        <div className="rule-divider" aria-hidden="true" />
-
-        <section className="frame sample-ledger" aria-labelledby="features-title">
-          <div className="section-intro">
-            <p className="news-pill">What it does</p>
-            <h2 id="features-title" className="section-title">Three things, done plainly</h2>
-            <p className="reading text-text-secondary">No scores to decode. Each finding carries its source wording, each decision stays on the file.</p>
           </div>
-          <ol className="feature-list">
-            {features.map((feature, index) => (
-              <li key={feature.title}>
-                <span className="step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 className="font-semibold">{feature.title}</h3>
-                  <p className="reading mt-1 text-text-secondary">{feature.body}</p>
-                </div>
+        </section>
+
+        <SampleFolio />
+
+        <section className="frame folio-process" id="how-it-works" aria-labelledby="folio-workflow-title">
+          <header>
+            <p className="folio-kicker">The review</p>
+            <h2 id="folio-workflow-title">From wording to decision</h2>
+            <p>The source stays visible. You decide what to do with it.</p>
+          </header>
+          <ol className="folio-steps">
+            {workflow.map((step, index) => (
+              <li key={step.title}>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div><h3>{step.title}</h3><p>{step.body}</p></div>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="frame sample-ledger" aria-labelledby="ledger-title">
-          <div className="sample-ledger-head">
-            <p className="news-pill">Two clauses, read closely</p>
-            <h2 id="ledger-title" className="section-title sample-ledger-title">What a finding looks like</h2>
-            <p className="reading text-text-secondary">Each finding shows the original wording, the matched terms underlined, and why it needs a second look. Nothing is hidden behind a score.</p>
-          </div>
-          <ol className="sample-ledger-rows">
-            {samples.map((finding) => (
-              <li key={finding.title} className="sample-ledger-row" data-risk={finding.risk}>
-                <span className="sample-ledger-risk">{finding.risk[0].toUpperCase()}{finding.risk.slice(1)}</span>
-                <div className="min-w-0">
-                  <h3 className="font-semibold">{finding.title} <span className="clause-number">{finding.section}</span></h3>
-                  <p className="reading mt-1 text-text-secondary">{finding.explanation}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <div className="rule-divider" aria-hidden="true" />
-
-        <section className="frame editorial-section" aria-labelledby="faq-title">
-          <h2 id="faq-title" className="section-title">Asked, answered plainly</h2>
+        <section className="frame folio-standard" aria-labelledby="faq-title">
+          <p className="folio-kicker">Before you upload</p>
+          <h2 id="faq-title">Questions about a review</h2>
           <div className="faq-list">
             {faqs.map((faq) => (
               <details key={faq.question}>
@@ -189,18 +74,19 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="frame editorial-section last-editorial">
-          <h2 className="section-title">Before you rely on a finding</h2>
-          <p className="reading text-text-secondary">Use findings to decide what to read first. Ask a qualified legal reviewer to check the agreement and any suggested changes.</p>
+        <section className="folio-note-band" aria-labelledby="folio-caution">
+          <div className="frame">
+            <h2 id="folio-caution">Keep a human in the review.</h2>
+            <p>Use findings to decide what to read first. Have a qualified legal reviewer check the agreement and any suggested changes before you rely on them.</p>
+          </div>
         </section>
 
-        <section className="closing-cta" aria-labelledby="closing-title">
-          <div className="frame closing-cta-inner">
-            <h2 id="closing-title">Start with the agreement in front of you</h2>
-            <p className="lede">Upload a contract and read the first finding.</p>
-            <Link to="/login" className="action action-primary">Start a review</Link>
-            <p className="supporting-text">Reads PDF, DOCX and TXT files up to 15 MB.</p>
-          </div>
+        <section className="frame folio-final" aria-labelledby="closing-title">
+          <p className="folio-kicker">Your agreement</p>
+          <h2 id="closing-title">Open a contract for review.</h2>
+          <p>Read the findings, check the source, and decide on the next step.</p>
+          <Link to="/login" className="action action-primary">Start a review</Link>
+          <p className="supporting-text">PDF, DOCX or TXT · Up to 15 MB</p>
         </section>
       </main>
       <SiteFooter />
