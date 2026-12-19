@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Clause, Contract } from '@auditmind/shared-types';
-import { buildReportMarkdown, countByDecision, countByRisk, reportFileName } from './report';
+import { buildReportMarkdown, countByDecision, countByRisk, reportFileName, unfinishedReadingNote } from './report';
 
 const contract: Contract = {
   id: 'c1',
@@ -207,5 +207,30 @@ describe('decision summary', () => {
   it('omits the whole section when nothing is decided', () => {
     assert.doesNotMatch(buildReportMarkdown(contract, [clause({})]), /## Decisions/);
     assert.doesNotMatch(buildReportMarkdown(contract, []), /## Decisions/);
+  });
+});
+
+describe('an unfinished reading is stated in the report', () => {
+  it('says nothing extra for a completed contract', () => {
+    assert.equal(unfinishedReadingNote({ status: 'completed' }), null);
+    const md = buildReportMarkdown(contract, [clause({})]);
+    assert.doesNotMatch(md, /Reading not finished|Reading failed|Reading status:/);
+  });
+
+  it('warns that clauses may be missing while the reading is still running', () => {
+    const md = buildReportMarkdown({ ...contract, status: 'processing' }, [clause({})]);
+    assert.match(md, /Reading not finished: this report was exported while the contract was still being read, so clauses may be missing\./);
+    // The warning comes before the score and the findings, not buried at the end.
+    assert.ok(md.indexOf('Reading not finished') < md.indexOf('Overall:'));
+    assert.ok(md.indexOf('Reading not finished') < md.indexOf('## Summary'));
+  });
+
+  it('says the reading failed rather than pretending the clauses are all there', () => {
+    const md = buildReportMarkdown({ ...contract, status: 'failed' }, []);
+    assert.match(md, /Reading failed: this report was exported after the reading failed, so clauses may be missing\./);
+  });
+
+  it('names any other status instead of guessing what it means', () => {
+    assert.match(String(unfinishedReadingNote({ status: 'pending' })), /Reading status: pending/);
   });
 });

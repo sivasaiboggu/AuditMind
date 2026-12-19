@@ -71,6 +71,24 @@ export function reportFileName(contract: Contract, generatedAt = new Date()): st
 }
 
 /**
+ * One line saying the reading had not finished when the report was made, or
+ * null when it had. A reader has to know that a missing clause may simply not
+ * have been read yet, rather than absent from the agreement.
+ */
+export function unfinishedReadingNote(contract: Pick<Contract, 'status'>): string | null {
+  switch (contract.status) {
+    case 'completed':
+      return null;
+    case 'processing':
+      return 'Reading not finished: this report was exported while the contract was still being read, so clauses may be missing.';
+    case 'failed':
+      return 'Reading failed: this report was exported after the reading failed, so clauses may be missing.';
+    default:
+      return `Reading status: ${contract.status}. This report was exported before the reading finished, so clauses may be missing.`;
+  }
+}
+
+/**
  * Build a plain-text Markdown review report from the contract and its clauses.
  * Pure function: no network, no storage, no invented content — every line
  * comes from the contract record or the read clauses themselves.
@@ -87,6 +105,15 @@ export function buildReportMarkdown(
     '',
     `Generated ${generatedAt.toISOString().slice(0, 10)} by AuditMind.`,
     '',
+  ];
+
+  // The export button works before the reading finishes, and a report that
+  // silently omitted clauses would read as a complete review of the
+  // agreement. A contract that is not completed says so before any finding.
+  const unfinished = unfinishedReadingNote(contract);
+  if (unfinished) lines.push(unfinished, '');
+
+  lines.push(
     `Overall: ${score === null ? 'Unavailable' : `${score} / 100`}`,
     '',
     '## Summary',
@@ -97,7 +124,7 @@ export function buildReportMarkdown(
       (level) => `- ${level[0].toUpperCase()}${level.slice(1)}: ${counts[level]}`,
     ),
     '',
-  ];
+  );
 
   // Decisions are summarised before the clause text: a reader of the file
   // needs to know what the reviewer decided, and what still needs legal
