@@ -1,5 +1,5 @@
 import { jobStatusNotice } from '../lib/job-status';
-import { averageCompletedRisk, boundedRiskScore, buildTrendData, compareRiskScores, countByRiskBucket, countHighRiskCompleted, matchesRiskFilter, riskBucket } from '../lib/dashboard';
+import { averageCompletedRisk, boundedRiskScore, buildTrendData, countByRiskBucket, countHighRiskCompleted, filterContracts, hasActiveFilters, riskBucket } from '../lib/dashboard';
 import { workspaceGuard } from '../lib/workspace-guard';
 import { reviewQueueState } from '../lib/review';
 import { authenticatedFetch } from '../lib/api';
@@ -128,36 +128,21 @@ export default function Dashboard() {
   }, { 'to-review': 0, reviewed: 0, analysis: 0 });
   // Client-side search / filter / sort (kept below the stats block so the
   // workspace-client test harness can evaluate the fetch effect in isolation).
-  const filteredContracts = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const filtered = contracts.filter((c) => {
-      if (queue !== 'all' && reviewQueueState(c) !== queue) return false;
-      if (q && !c.name.toLowerCase().includes(q)) return false;
-      if (statusFilter !== 'all') {
-        if (statusFilter === 'queued') {
-          if (['completed', 'processing', 'failed'].includes(c.status)) return false;
-        } else if (c.status !== statusFilter) {
-          return false;
-        }
-      }
-      if (riskFilter !== 'all' && !matchesRiskFilter(c, riskFilter)) return false;
-      return true;
-    });
-    const byDate = (a: Contract, b: Contract) =>
-      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-    switch (sortBy) {
-      case 'date-asc': return [...filtered].sort(byDate);
-      case 'risk-desc': return [...filtered].sort((a, b) => compareRiskScores(a.overallRiskScore, b.overallRiskScore, 'desc'));
-      case 'risk-asc': return [...filtered].sort((a, b) => compareRiskScores(a.overallRiskScore, b.overallRiskScore, 'asc'));
-      case 'name-asc': return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
-      case 'date-desc':
-      default: return [...filtered].sort((a, b) => byDate(b, a));
-    }
-  }, [contracts, queue, query, statusFilter, riskFilter, sortBy]);
+  // The list itself is filtered and ordered by a pure function in lib, so the
+  // same behaviour is testable without a browser.
+  const listFilters = useMemo(
+    () => ({ queue, query, status: statusFilter, risk: riskFilter, sort: sortBy }),
+    [queue, query, statusFilter, riskFilter, sortBy],
+  );
+  const filteredContracts = useMemo(() => filterContracts(contracts, listFilters), [contracts, listFilters]);
 
-  const filtersActive = query.trim() !== '' || statusFilter !== 'all' || riskFilter !== 'all' || sortBy !== 'date-desc';
+  // The queue counts as a filter: without it, filtering to an empty queue hid
+  // both Clear filters and Show all contracts.
+  const filtersActive = hasActiveFilters(listFilters);
 
-  const resetFilters = { q: '', status: '', risk: '', sort: '' };
+  // Clearing must clear the queue too, or the list stays narrowed after the
+  // button says the filters are gone.
+  const resetFilters = { q: '', status: '', risk: '', sort: '', queue: '' };
   const clearFilters = () => updateFilters(resetFilters);
   const changeQueue = (next: Queue) => updateFilters({ ...resetFilters, queue: next === 'all' ? '' : next });
 

@@ -1,4 +1,5 @@
 import type { Contract } from '@auditmind/shared-types';
+import { reviewQueueState } from './review';
 
 export function boundedRiskScore(score: number): number | null {
   return Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : null;
@@ -124,4 +125,62 @@ export function countHighRiskCompleted(
       (riskBucket(contract.overallRiskScore) === 'high' ||
         riskBucket(contract.overallRiskScore) === 'critical'),
   ).length;
+}
+
+export type ContractQueue = 'all' | 'to-review' | 'reviewed' | 'analysis';
+export type ContractStatusFilter = 'all' | 'completed' | 'processing' | 'failed' | 'queued';
+export type ContractRiskFilter = 'all' | RiskBucket;
+export type ContractSort = 'date-desc' | 'date-asc' | 'risk-desc' | 'risk-asc' | 'name-asc';
+
+export interface ContractFilters {
+  queue: ContractQueue;
+  query: string;
+  status: ContractStatusFilter;
+  risk: ContractRiskFilter;
+  sort: ContractSort;
+}
+
+/**
+ * The dashboard list: the same filters and ordering the page shows, as one
+ * pure function so the behaviour can be tested without a browser.
+ *
+ * The queue filter is part of this on purpose. It used to be applied here but
+ * left out of the "filters are active" check, so a reader who filtered to an
+ * empty queue saw neither the count of the whole list, nor Clear filters, nor
+ * the Show all contracts button - a dead end with no way back except editing
+ * the URL.
+ */
+export function filterContracts(contracts: Contract[], filters: ContractFilters): Contract[] {
+  const q = filters.query.trim().toLowerCase();
+  const filtered = contracts.filter((contract) => {
+    if (filters.queue !== 'all' && reviewQueueState(contract) !== filters.queue) return false;
+    if (q && !contract.name.toLowerCase().includes(q)) return false;
+    if (filters.status !== 'all') {
+      if (filters.status === 'queued') {
+        if (['completed', 'processing', 'failed'].includes(contract.status)) return false;
+      } else if (contract.status !== filters.status) {
+        return false;
+      }
+    }
+    if (filters.risk !== 'all' && !matchesRiskFilter(contract, filters.risk)) return false;
+    return true;
+  });
+  const byDate = (a: Contract, b: Contract) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+  switch (filters.sort) {
+    case 'date-asc': return [...filtered].sort(byDate);
+    case 'risk-desc': return [...filtered].sort((a, b) => compareRiskScores(a.overallRiskScore, b.overallRiskScore, 'desc'));
+    case 'risk-asc': return [...filtered].sort((a, b) => compareRiskScores(a.overallRiskScore, b.overallRiskScore, 'asc'));
+    case 'name-asc': return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    case 'date-desc':
+    default: return [...filtered].sort((a, b) => byDate(b, a));
+  }
+}
+
+/** Whether anything narrows or reorders the list, including the queue. */
+export function hasActiveFilters(filters: ContractFilters): boolean {
+  return filters.queue !== 'all'
+    || filters.query.trim() !== ''
+    || filters.status !== 'all'
+    || filters.risk !== 'all'
+    || filters.sort !== 'date-desc';
 }

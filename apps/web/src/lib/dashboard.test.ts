@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Contract } from '@auditmind/shared-types';
-import { buildTrendData, countByRiskBucket, countHighRiskCompleted, matchesRiskFilter, riskBucket } from './dashboard';
+import { buildTrendData, countByRiskBucket, countHighRiskCompleted, filterContracts, hasActiveFilters, matchesRiskFilter, riskBucket } from './dashboard';
 
 const contract = (
   overrides: Partial<Pick<Contract, 'status' | 'createdAt' | 'overallRiskScore'>>,
@@ -175,5 +175,79 @@ describe('dashboard score handling', () => {
       contract({ overallRiskScore: 60 }),
     ], now);
     assert.deepEqual(points.slice(-4).map(({ avgRisk }) => avgRisk), [0, 100, null, 60]);
+  });
+});
+
+const listContract = (overrides: Partial<Contract>): Contract => ({
+  id: overrides.id ?? 'c1',
+  userId: 'u1',
+  name: overrides.name ?? 'Contract',
+  filePath: '/tmp/file.pdf',
+  status: overrides.status ?? 'completed',
+  overallRiskScore: overrides.overallRiskScore ?? 30,
+  createdAt: overrides.createdAt ?? '2026-12-01T00:00:00.000Z',
+  updatedAt: '2026-12-01T00:00:00.000Z',
+  ...overrides,
+});
+
+const noFilters = { queue: 'all', query: '', status: 'all', risk: 'all', sort: 'date-desc' } as const;
+
+describe('filterContracts', () => {
+  const contracts = [
+    listContract({ id: 'a', name: 'Alpha MSA', overallRiskScore: 80, createdAt: '2026-12-01T00:00:00.000Z' }),
+    listContract({ id: 'b', name: 'Beta NDA', overallRiskScore: 20, createdAt: '2026-12-02T00:00:00.000Z',
+      reviewProgress: { total: 3, decided: 3 } }),
+    listContract({ id: 'c', name: 'Gamma lease', overallRiskScore: 55, createdAt: '2026-12-03T00:00:00.000Z',
+      status: 'processing' }),
+  ];
+
+  it('returns every contract newest first when nothing is set', () => {
+    assert.deepEqual(filterContracts(contracts, { ...noFilters }).map((c) => c.id), ['c', 'b', 'a']);
+  });
+
+  it('filters by the review queue', () => {
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, queue: 'to-review' }).map((c) => c.id), ['a']);
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, queue: 'reviewed' }).map((c) => c.id), ['b']);
+    // A contract still being read is in the analysis queue, not to-review.
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, queue: 'analysis' }).map((c) => c.id), ['c']);
+  });
+
+  it('filters by name, status and risk, and combines them', () => {
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, query: 'nda' }).map((c) => c.id), ['b']);
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, status: 'processing' }).map((c) => c.id), ['c']);
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, risk: 'critical' }).map((c) => c.id), ['a']);
+    // A risk level only applies to a finished analysis, so the contract still
+    // being read is never listed under one however its name matches.
+    assert.deepEqual(
+      filterContracts(contracts, { ...noFilters, query: 'a', risk: 'high' }).map((c) => c.id),
+      [],
+    );
+    assert.deepEqual(
+      filterContracts(contracts, { ...noFilters, query: 'beta', risk: 'low' }).map((c) => c.id),
+      ['b'],
+    );
+  });
+
+  it('sorts by risk and name as asked', () => {
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, sort: 'risk-desc' }).map((c) => c.id), ['a', 'c', 'b']);
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, sort: 'risk-asc' }).map((c) => c.id), ['b', 'c', 'a']);
+    assert.deepEqual(filterContracts(contracts, { ...noFilters, sort: 'name-asc' }).map((c) => c.id), ['a', 'b', 'c']);
+  });
+});
+
+describe('hasActiveFilters', () => {
+  it('counts a queue-only filter as active', () => {
+    // The queue used to be left out of this check, which hid Clear filters and
+    // Show all contracts exactly when an empty queue needed them.
+    assert.equal(hasActiveFilters({ ...noFilters, queue: 'to-review' }), true);
+  });
+
+  it('is false for the untouched list and true for every other filter', () => {
+    assert.equal(hasActiveFilters(noFilters), false);
+    assert.equal(hasActiveFilters({ ...noFilters, query: '  ' }), false);
+    assert.equal(hasActiveFilters({ ...noFilters, query: 'nda' }), true);
+    assert.equal(hasActiveFilters({ ...noFilters, status: 'completed' }), true);
+    assert.equal(hasActiveFilters({ ...noFilters, risk: 'high' }), true);
+    assert.equal(hasActiveFilters({ ...noFilters, sort: 'name-asc' }), true);
   });
 });

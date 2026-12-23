@@ -23,19 +23,23 @@ it('the dashboard card averages only valid completed scores', () => {
 });
 
 it('both dashboard risk sorts use bounded scores and put invalid scores last', () => {
-  const source = page('dashboard');
-  const directionCases = source.match(/case 'risk-desc':[\s\S]*?(?=case 'name-asc':)/)?.[0];
-  assert.ok(directionCases);
-  const filtered = [150, 100, Infinity, 50, -40, 0, NaN].map(overallRiskScore => ({ overallRiskScore }));
-  for (const [sortBy, expected] of [
-    ['risk-desc', [150, 100, 50, -40, 0, Infinity, NaN]],
-    ['risk-asc', [-40, 0, 50, 150, 100, Infinity, NaN]],
-  ] as const) {
-    const result = runInNewContext(`(() => { switch (sortBy) { ${directionCases} } })()`, {
-      ...dashboard, filtered, sortBy,
-    });
-    assert.deepEqual(Array.from(result, (row: { overallRiskScore: number }) => row.overallRiskScore), expected);
-  }
+  // The list order now lives in filterContracts, so the sort is checked by
+  // calling it rather than by reading the page source.
+  const rows = [150, 100, Infinity, 50, -40, 0, NaN].map((overallRiskScore, index) => ({
+    id: `c${index}`,
+    userId: 'u1',
+    name: `Contract ${index}`,
+    filePath: '/tmp/file.pdf',
+    status: 'completed' as const,
+    overallRiskScore,
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  }));
+  const base = { queue: 'all' as const, query: '', status: 'all' as const, risk: 'all' as const };
+  const order = (sort: 'risk-desc' | 'risk-asc') =>
+    dashboard.filterContracts(rows, { ...base, sort }).map((row) => row.overallRiskScore);
+  assert.deepEqual(order('risk-desc'), [150, 100, 50, -40, 0, Infinity, NaN]);
+  assert.deepEqual(order('risk-asc'), [-40, 0, 50, 150, 100, Infinity, NaN]);
 });
 
 function renderScoreDisplay(line: string, bindings: Record<string, unknown>) {
